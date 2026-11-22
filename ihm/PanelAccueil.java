@@ -73,11 +73,11 @@ public class PanelAccueil extends JPanel implements ActionListener
     // Méthode qui crée les composants de l'interface
     private void creerComposants()
     {
-        this.lblTitre = new JLabel("Sudoku");
+        this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.png"));
         this.lblTitre.setFont(new Font("Noto Serif Display Black", Font.BOLD, 80));
 
         this.btnJouer   = new JButton("  Jouer !");
-        this.btnJouer   .setFont(new Font("Sans-Serif", Font.PLAIN, 24));
+        this.btnJouer   .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
         this.btnJouer   .setBackground(Color.WHITE);
         this.btnJouer   .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnJouer   .setFocusPainted(false);
@@ -85,7 +85,7 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.btnJouer   .setIcon(new ImageIcon(this.frame.creerImages("./images/icones/jouer.png", 30, 25)));
 
         this.btnQuitter = new JButton("  Quitter");
-        this.btnQuitter .setFont(new Font("Sans-Serif", Font.PLAIN, 24));
+        this.btnQuitter .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
         this.btnQuitter .setBackground(Color.WHITE);
         this.btnQuitter .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnQuitter .setFocusPainted(false);
