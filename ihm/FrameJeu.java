@@ -39,6 +39,11 @@ public class FrameJeu extends JFrame
 
     public JPanel getPnl(int indice) {return this.tabPanel[indice];}
 
+    public String getNbValidationsRestantes()
+    {
+        return String.format("Nombre de validations restantes : %d ", ((PanelJeu) this.tabPanel[2]).getNbValidationsRestantes());
+    }
+
     /*-------------------------------*/
     /*            Setters            */
     /*-------------------------------*/
@@ -59,13 +64,22 @@ public class FrameJeu extends JFrame
     /*      Méthodes utilitaires     */
     /*-------------------------------*/
 
+    public void cacherMenuBar(boolean estVisible) { ((PanelJeu) this.tabPanel[2]).cacherMenuBar(estVisible); }
+
     public void creerPanelChoixDiff()   { this.tabPanel[1] = new PanelChoixDiff     (ctrl , this, 1); }
     public void creerPanelJeu()         { this.tabPanel[2] = new PanelJeu           (ctrl , this, 2); }
     
-    public void afficherPanelResultat(boolean estVictoire)
+    public void afficherPanelResultat(boolean estVictoire, String temps)
     {
-        this.tabPanel[3] = new PanelResultat(ctrl, this, 3, estVictoire);
+        this.tabPanel[3] = new PanelResultat(ctrl, this, 3, estVictoire, temps);
         this.setPnl(this.tabPanel[3]);
+    }
+
+    public void restartJeu()
+    {
+        this.ctrl.resetJeu();
+        this.creerPanelJeu();
+        this.setPnl(this.tabPanel[2]);
     }
 
     // Permet de créer une image à partir d'un chemin et de la redimensionner
@@ -80,10 +94,14 @@ public class FrameJeu extends JFrame
         return imgRedimensionnee;
     }
 
-    public void restartJeu()
+    /**
+     * Méthode utilitaire qui charge une image à sa taille d'origine.
+     *
+     * @param chemin Chemin relatif vers le fichier image
+     * @return Image chargée
+     */
+    public Image creerDessins(String chemin)
     {
-        this.ctrl.resetJeu();
-        this.creerPanelJeu();
-        this.setPnl(this.tabPanel[2]);
+        return new ImageIcon(chemin).getImage();
     }
 }

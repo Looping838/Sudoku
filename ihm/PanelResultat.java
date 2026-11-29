@@ -19,8 +19,11 @@ public class PanelResultat extends JPanel implements ActionListener
     private JButton     btnChoisir;
 
     private JLabel      lblResultat;
+    private JLabel      lblStats;
 
-    public PanelResultat(Controleur ctrl, FrameJeu frame, int indice, boolean estVictoire)
+    private String      temps;
+
+    public PanelResultat(Controleur ctrl, FrameJeu frame, int indice, boolean estVictoire, String temps)
     {
         this.setLayout(new GridBagLayout());
         this.setBackground(ConstantesIHM.COULEUR_FOND);
@@ -29,6 +32,7 @@ public class PanelResultat extends JPanel implements ActionListener
         this.frame          = frame;
         this.indice         = indice;
         this.estVictoire    = estVictoire;
+        this.temps          = temps;
 
         /*-------------------------------*/
 		/*   Création des composants     */
@@ -82,7 +86,7 @@ public class PanelResultat extends JPanel implements ActionListener
 
         this.btnRecommencer = new JButton("  Recommencer une partie");
         this.btnRecommencer .setFont(new Font("Sans-Serif", Font.PLAIN, 24));
-        this.btnRecommencer .setBackground(Color.WHITE);
+        this.btnRecommencer .setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
         this.btnRecommencer .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnRecommencer .setFocusPainted(false);
         this.btnRecommencer .setPreferredSize(new Dimension(400, 60));
@@ -97,20 +101,19 @@ public class PanelResultat extends JPanel implements ActionListener
         this.btnQuitter     .setIcon(new ImageIcon(this.frame.creerImages("./images/icones/quitter.png", 30, 30)));
 
         this.lblResultat    = new JLabel("", SwingConstants.CENTER);
+        this.lblStats       = new JLabel("", SwingConstants.CENTER);
+        this.lblStats       .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 28));
         
         // Si victoire, on affiche "VICTOIRE !" en vert, sinon on affiche "DEFAITE .." en rouge
         if (this.estVictoire)
         {
-            this.lblResultat.setText("VICTOIRE !");
-            this.lblResultat.setForeground(ConstantesIHM.COULEUR_VICTOIRE);
+            this.lblResultat.setIcon(new ImageIcon("./images/logos/victoire.png"));
+            this.lblStats.setText(this.temps + " | " + this.frame.getNbValidationsRestantes());
         }
         else
         {
-            this.lblResultat.setText("DEFAITE ..");
-            this.lblResultat.setForeground(ConstantesIHM.COULEUR_DEFAITE);
+            this.lblResultat.setIcon(new ImageIcon("./images/logos/defaite.png"));
         }
-
-        this.lblResultat.setFont(new Font("Noto Serif Display Black", Font.BOLD, 70));
     }
 
     // Méthode qui positionne les composants de l'interface
@@ -123,28 +126,33 @@ public class PanelResultat extends JPanel implements ActionListener
         // Le Label Resultat
         gbc.gridy = 0; // Tout en haut de notre grille
         // Insets(Haut, Gauche, Bas, Droite) = grand espace sous le titre
-        gbc.insets = new Insets(130, 0, 150, 0);
+        gbc.insets = new Insets(130, 0, 80, 0);
         this.add(this.lblResultat, gbc);
 
-        // Le bouton Accueil
-        gbc.gridy = 1; // En dessous du titre
-        gbc.insets = new Insets(50, 0, 20, 0); // Petit espace de 50px au-dessus, et 20px sous ce bouton
-        this.add(this.btnAccueil, gbc);
+        gbc.gridy = 1; // Tout en haut de notre grille
+        // Insets(Haut, Gauche, Bas, Droite) = grand espace sous le titre
+        gbc.insets = new Insets(0, 0, 40, 0);
+        this.add(this.lblStats, gbc);
 
         // Le bouton Recommencer
         gbc.gridy = 2; // Tout en bas
-        gbc.insets = new Insets(0, 0, 20, 0); 
+        gbc.insets = new Insets(50, 0, 20, 0); 
         this.add(this.btnRecommencer, gbc);
 
+        // Le bouton Accueil
+        gbc.gridy = 3; // En dessous du titre
+        gbc.insets = new Insets(0, 0, 20, 0); // Petit espace de 50px au-dessus, et 20px sous ce bouton
+        this.add(this.btnAccueil, gbc);
+
         // Le bouton Quitter 
-        gbc.gridy = 3; // Tout en bas
+        gbc.gridy = 4; // Tout en bas
         gbc.insets = new Insets(0, 0, 20, 0);
         this.add(this.btnQuitter, gbc);
 
         // LE RESSORT INVISIBLE
-        gbc.gridy = 4; // On le place sur une 4ème ligne
+        gbc.gridy = 5; // On le place sur une 4ème ligne
         gbc.weighty = 1.0; // Il aspire tout l'espace vertical restant
-        this.add(new JLabel(""), gbc); // On ajoute un texte vide
+        this.add(Box.createVerticalGlue(), gbc); // On ajoute un texte vide
     }
 
     // Méthode qui active les composants de l'interface
@@ -156,7 +164,7 @@ public class PanelResultat extends JPanel implements ActionListener
             @Override
             public void mouseEntered(MouseEvent e) 
             {
-                btnAccueil.setBackground(ConstantesIHM.COULEUR_SURVOL);
+                btnAccueil.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
                 btnAccueil.setForeground(Color.BLACK); // Pour que le texte reste lisible
             }
 
@@ -169,7 +177,7 @@ public class PanelResultat extends JPanel implements ActionListener
             @Override
             public void mousePressed(MouseEvent e) 
             {
-                btnAccueil.setBackground(Color.WHITE);
+                btnAccueil.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
                 btnAccueil.setForeground(Color.BLACK);
             }
         });
@@ -180,14 +188,14 @@ public class PanelResultat extends JPanel implements ActionListener
             @Override
             public void mouseEntered(MouseEvent e) 
             {
-                btnRecommencer.setBackground(ConstantesIHM.COULEUR_SURVOL);
+                btnRecommencer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
                 btnRecommencer.setForeground(Color.BLACK); // Pour que le texte reste lisible
             }
 
             @Override
             public void mouseExited(MouseEvent e) 
             {
-                btnRecommencer.setBackground(Color.WHITE);
+                btnRecommencer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
                 btnRecommencer.setForeground(Color.BLACK);
             }
         });
@@ -198,7 +206,7 @@ public class PanelResultat extends JPanel implements ActionListener
             @Override
             public void mouseEntered(MouseEvent e) 
             {
-                btnQuitter.setBackground(ConstantesIHM.COULEUR_SURVOL);
+                btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
                 btnQuitter.setForeground(Color.BLACK); // Pour que le texte reste lisible
             }
 

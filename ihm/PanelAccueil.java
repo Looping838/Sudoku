@@ -2,6 +2,7 @@ package ihm;
 
 import controleur.Controleur;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -19,7 +20,8 @@ public class PanelAccueil extends JPanel implements ActionListener
     private JButton    btnJouer;
     private JButton    btnQuitter;
 
-    private JLabel lblTitre;
+    private JLabel      lblTitre;
+    private JLabel      lblSousTitre;
 
     public PanelAccueil(Controleur ctrl, FrameJeu frame, int indice)
     {
@@ -76,9 +78,12 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.png"));
         this.lblTitre.setFont(new Font("Noto Serif Display Black", Font.BOLD, 80));
 
+        this.lblSousTitre = new JLabel("- Le casse-tête numérique ultime -");
+        this.lblSousTitre.setFont(new Font("Noto Serif Display Black", Font.PLAIN, 32));
+
         this.btnJouer   = new JButton("  Jouer !");
         this.btnJouer   .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
-        this.btnJouer   .setBackground(Color.WHITE);
+        this.btnJouer   .setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
         this.btnJouer   .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnJouer   .setFocusPainted(false);
         this.btnJouer   .setPreferredSize(new Dimension(250, 60)); 
@@ -103,23 +108,27 @@ public class PanelAccueil extends JPanel implements ActionListener
         // Le Titre
         gbc.gridy = 0; // Tout en haut de notre grille
         // Insets(Haut, Gauche, Bas, Droite) = grand espace sous le titre
-        gbc.insets = new Insets(130, 0, 150, 0);
+        gbc.insets = new Insets(130, 0, 50, 0);
         this.add(this.lblTitre, gbc);
 
+        gbc.gridy  = 1;
+        gbc.insets = new Insets(0, 0, 120, 0);
+        this.add(this.lblSousTitre, gbc);
+        
         // Le bouton Jouer
-        gbc.gridy = 1; // En dessous du titre
+        gbc.gridy = 2; // En dessous du titre
         gbc.insets = new Insets(50, 0, 20, 0); // Petit espace de 20px sous ce bouton
         this.add(this.btnJouer, gbc);
 
         // Le bouton Quitter
-        gbc.gridy = 2; // Tout en bas
+        gbc.gridy = 3; // Tout en bas
         gbc.insets = new Insets(0, 0, 0, 0); // Pas d'espace en dessous
         this.add(this.btnQuitter, gbc);
 
         // 4. LE RESSORT INVISIBLE
-        gbc.gridy = 3; // On le place sur une 4ème ligne
+        gbc.gridy = 4; // On le place sur une 4ème ligne
         gbc.weighty = 1.0; // Il aspire tout l'espace vertical restant
-        this.add(new JLabel(""), gbc); // On ajoute un texte vide
+        this.add(Box.createVerticalGlue(), gbc); // On ajoute un texte vide
     }
 
     // Méthode qui active les composants de l'interface
@@ -131,22 +140,32 @@ public class PanelAccueil extends JPanel implements ActionListener
             @Override
             public void mouseEntered(MouseEvent e) 
             {
-                btnJouer.setBackground(ConstantesIHM.COULEUR_SURVOL);
-                btnJouer.setForeground(Color.BLACK); // Pour que le texte reste lisible
+                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
+                btnJouer.setForeground(Color.BLACK);
+                btnJouer.setCursor(new Cursor(Cursor.HAND_CURSOR));// Pour que le texte reste lisible
             }
 
             @Override
             public void mouseExited(MouseEvent e) 
             {
-                btnJouer.setBackground(Color.WHITE);
+                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
                 btnJouer.setForeground(Color.BLACK);
+                btnJouer.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
             }
 
             @Override
             public void mousePressed(MouseEvent e) 
             {
-                btnJouer.setBackground(Color.WHITE);
+                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
                 btnJouer.setForeground(Color.BLACK);
+                btnJouer.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            }
+
+            public void mouseReleased(MouseEvent e) 
+            {
+                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
+                btnJouer.setForeground(Color.BLACK);
+                btnJouer.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
             }
         });
         
@@ -156,7 +175,7 @@ public class PanelAccueil extends JPanel implements ActionListener
             @Override
             public void mouseEntered(MouseEvent e) 
             {
-                btnQuitter.setBackground(ConstantesIHM.COULEUR_SURVOL);
+                btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
                 btnQuitter.setForeground(Color.BLACK); // Pour que le texte reste lisible
             }
 
@@ -170,7 +189,7 @@ public class PanelAccueil extends JPanel implements ActionListener
             @Override
             public void mousePressed(MouseEvent e) 
             {
-                btnQuitter.setBackground(Color.WHITE);
+                btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
                 btnQuitter.setForeground(Color.BLACK);
             }
         });
