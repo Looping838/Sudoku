@@ -1,37 +1,37 @@
 package metier;
 
 import controleur.Controleur;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Pile
 {
-    private String[]   pile;
-    private int        numAction;
-    private Controleur ctrl;
+    private List<String> pile;
+    private Controleur   ctrl;
 
     public Pile(Controleur ctrl)
     {
-        this.pile      = new String[50];
-        this.numAction = 1;
-        this.ctrl      = ctrl;
+        this.pile = new ArrayList<>();
+        this.ctrl = ctrl;
     }
 
     public void empiler(String action)
     {
-        if (this.numAction == 50)
-        {
-            this.numAction = 1;
-        }
-        this.pile[this.numAction] = action;
-        this.numAction++;
+        this.pile.add(action);
     }
 
     public void depiler()
     {
-        if (this.numAction > 1)
+        if (!this.pile.isEmpty())
         {
-            this.numAction--;
-            this.decomposeur(this.pile[this.numAction]);
+            String derniereAction = this.pile.remove(this.pile.size() - 1);
+            this.decomposeur(derniereAction);
         }
+    }
+
+    public void viderPile()
+    {
+        this.pile.clear();
     }
 
     public void decomposeur(String res)
@@ -96,20 +96,11 @@ public class Pile
 
     public String afficherPile()
     {
-        String res = " [ ";
-
-        for (int cpt = 0; cpt < this.pile.length; cpt++)
-        {
-            res += this.pile[cpt] + " , ";
-        }
-
-        res += " ] ";
-
-        return res;
+        return this.pile.toString();
     }
 
     public boolean estVide()
     {
-        return this.numAction <= 1;
+        return this.pile.isEmpty();
     }
 }
