@@ -75,7 +75,7 @@ public class PanelAccueil extends JPanel implements ActionListener
     // Méthode qui crée les composants de l'interface
     private void creerComposants()
     {
-        this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.png"));
+        this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.gif"));
         this.lblTitre.setFont(new Font("Noto Serif Display Black", Font.BOLD, 80));
 
         this.lblSousTitre = new JLabel("- Le casse-tête numérique ultime -");
@@ -87,7 +87,6 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.btnJouer   .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnJouer   .setFocusPainted(false);
         this.btnJouer   .setPreferredSize(new Dimension(250, 60)); 
-        this.btnJouer   .setIcon(new ImageIcon(this.frame.creerImages("./images/icones/jouer.png", 30, 25)));
 
         this.btnQuitter = new JButton("  Quitter");
         this.btnQuitter .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
@@ -95,7 +94,6 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.btnQuitter .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnQuitter .setFocusPainted(false);
         this.btnQuitter .setPreferredSize(new Dimension(250, 60));
-        this.btnQuitter .setIcon(new ImageIcon(this.frame.creerImages("./images/icones/quitter.png", 30, 25)));
     }
 
     // Méthode qui positionne les composants de l'interface
