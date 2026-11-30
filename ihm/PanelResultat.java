@@ -98,7 +98,6 @@ public class PanelResultat extends JPanel implements ActionListener
         this.btnQuitter     .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnQuitter     .setFocusPainted(false);
         this.btnQuitter     .setPreferredSize(new Dimension(400, 60));
-        this.btnQuitter     .setIcon(new ImageIcon(this.frame.creerImages("./images/icones/quitter.png", 30, 30)));
 
         this.lblResultat    = new JLabel("", SwingConstants.CENTER);
         this.lblStats       = new JLabel("", SwingConstants.CENTER);
@@ -107,12 +106,12 @@ public class PanelResultat extends JPanel implements ActionListener
         // Si victoire, on affiche "VICTOIRE !" en vert, sinon on affiche "DEFAITE .." en rouge
         if (this.estVictoire)
         {
-            this.lblResultat.setIcon(new ImageIcon("./images/logos/victoire.png"));
+            this.lblResultat.setIcon(new ImageIcon("./images/logos/victoire.gif"));
             this.lblStats.setText(this.temps + " | " + this.frame.getNbValidationsRestantes());
         }
         else
         {
-            this.lblResultat.setIcon(new ImageIcon("./images/logos/defaite.png"));
+            this.lblResultat.setIcon(new ImageIcon("./images/logos/defaite.gif"));
         }
     }
 
