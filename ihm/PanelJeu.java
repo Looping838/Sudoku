@@ -10,7 +10,7 @@ import javax.swing.border.Border;
 
 /**
  * Panneau principal de jeu affichant la grille 9x9 de Sudoku, le pavé numérique,
- * les outils (gomme, indice, brouillon), le menu d'aide et les contrôles de partie.
+ * les outils (gomme, indice, brouillon), la barre de menu d'aide et les contrôles de partie.
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
@@ -18,60 +18,147 @@ import javax.swing.border.Border;
  */
 public class PanelJeu extends JPanel implements ActionListener
 {
-    /*--- Constantes ---*/
+    /*-------------------------------*/
+    /*          Constantes           */
+    /*-------------------------------*/
+
+    /** Nombre maximal d'essais de validation autorisés par partie */
     private static final int NB_VALIDATIONS_MAX = 3;
 
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Référence vers le contrôleur de l'application */
     private Controleur     ctrl;
+
+    /** Référence vers la fenêtre principale */
     private FrameJeu       frame;
+
+    /** Indice de ce panneau dans {@link FrameJeu} (2) */
     private int            indice;
+
+    /** Dimensions complètes de l'écran utilisateur */
     private Dimension      tailleEcran;
+
+    /** Dimension carrée du plateau 9x9 en pixels (proportionnelle à la hauteur d'écran) */
     private int            taillePlateau;
+
+    /** Dimension carrée d'un bouton du pavé numérique en pixels */
     private int            tailleBoutonPave;
+
+    /** Largeur totale des boutons d'outils alignés sous le pavé numérique */
     private int            tailleBoutonOutil;
 
+    /** Matrice 4D [ligBloc][colBloc][ligCase][colCase] des panneaux représentant les 81 cases */
     private JPanel[][][][] tabPnlCases;
+
+    /** Bordures standard des 81 cases lorsqu'elles ne sont pas sélectionnées */
     private Border[][][][] tabBorduresNormales;
+
+    /** Bordures avec encadrement orange des 81 cases lorsqu'elles sont sélectionnées */
     private Border[][][][] tabBorduresSelection;
 
+    /** Indice de ligne interne de la case actuellement sélectionnée (-1 si aucune) */
     private int            ligCaseSelect;
+
+    /** Indice de colonne interne de la case actuellement sélectionnée (-1 si aucune) */
     private int            colCaseSelect;
+
+    /** Indice de ligne du bloc de la case actuellement sélectionnée (-1 si aucune) */
     private int            ligBlocSelect;
+
+    /** Indice de colonne du bloc de la case actuellement sélectionnée (-1 si aucune) */
     private int            colBlocSelect;
 
+    /** Conteneur supérieur accueillant le bandeau des validations restantes */
     private JPanel         pnlHaut;
+
+    /** Conteneur central regroupant le plateau et la colonne de droite */
     private JPanel         pnlCentre;
+
+    /** Conteneur inférieur accueillant le séparateur et la barre de boutons */
     private JPanel         pnlBas;
+
+    /** Bandeau centré affichant le compteur d'essais de validation */
     private JPanel         pnlBandeau;
+
+    /** Conteneur principal de la grille 3x3 de blocs */
     private JPanel         pnlPlateau;
+
+    /** Pavé numérique 3x3 contenant les boutons de 1 à 9 */
     private JPanel         pnlNbres;
+
+    /** Barre inférieure regroupant Valider, Réinitialiser, Recommencer, Annuler et Accueil */
     private JPanel         pnlBoutons;
+
+    /** Conteneur regroupant la gomme, l'indice et le mode brouillon */
     private JPanel         pnlOutils;
+
+    /** Colonne droite superposant le pavé numérique et les outils */
     private JPanel         pnlColonneDroite;
+
+    /** Trait séparateur horizontal au-dessus de la barre d'actions inférieure */
     private JSeparator     separateurBas;
 
+    /** Libellé introduisant le compteur de validations restantes */
     private JLabel         lblValidation;
+
+    /** Label affichant le nombre de validations restantes accompagné d'une icône cœur */
     private JLabel         lblNbValidations;
+
+    /** Bouton déclenchant la vérification de la grille */
     private JButton        btnValide;
+
+    /** Bouton effaçant toutes les saisies du joueur sur la grille courante */
     private JButton        btnReset;
+
+    /** Bouton générant une nouvelle grille de même difficulté */
     private JButton        btnRestart;
+
+    /** Bouton permettant de retourner à l'écran d'accueil */
     private JButton        btnAccueil;
+
+    /** Bouton annulant le dernier coup joué */
     private JButton        btnAnnuler;
+
+    /** Outil permettant d'effacer le chiffre de la case sélectionnée */
     private JButton        btnGomme;
+
+    /** Outil révélant une case juste au hasard */
     private JButton        btnIndice;
+
+    /** Bouton à bascule activant ou désactivant l'annotation de candidats */
     private JButton        btnBrouillon;
 
+    /** Groupe exclusif garantissant qu'un seul bouton du pavé numérique est sélectionné à la fois */
     private ButtonGroup    grpBtn;
+
+    /** Bouton du pavé numérique actuellement actif ({@code null} si aucun) */
     private JToggleButton  btnActif;
+
+    /** Barre de menu supérieure contenant les rubriques d'aide */
     private JMenuBar       barreMenu;
 
+    /** Indique si la coloration de validation (vert/rouge) est actuellement affichée */
     private boolean        modeValidation = false;
+
+    /** Indique si le mode brouillon est activé */
     private boolean        modeBrouillon  = false;
+
+    /** Nombre d'indices encore disponibles dans la partie */
     private int            nbIndicesRestants;
+
+    /** Nombre d'essais de validation encore disponibles dans la partie */
     private int            nbValidationsRestantes;
+
+    /** Horodatage du début de la partie en millisecondes */
     private long           tempsDebut;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
      * Construit l'interface complète d'une partie de Sudoku en cours.
      *
@@ -98,18 +185,32 @@ public class PanelJeu extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    /*--- Getters ---*/
-    /** @return Nombre d'essais de validation encore disponibles (0 à 3) */
+    /*-------------------------------*/
+    /*            Getters            */
+    /*-------------------------------*/
+
+    /**
+     * Retourne le nombre d'essais de validation encore disponibles.
+     *
+     * @return Entier compris entre 0 et {@code NB_VALIDATIONS_MAX}
+     */
     public int getNbValidationsRestantes() { return this.nbValidationsRestantes; }
 
-    /** @return Temps écoulé depuis le début de la partie formaté en {@code mm:ss} */
+    /**
+     * Calcule et formate le temps écoulé depuis le lancement de la partie.
+     *
+     * @return Chaîne formatée sous la forme {@code "Temps total : mm:ss "}
+     */
     public String getTempsEcoule()
     {
         long tempsTotalSecondes = (System.currentTimeMillis() - this.tempsDebut) / 1000;
         return String.format("Temps total : %02d:%02d ", tempsTotalSecondes / 60, tempsTotalSecondes % 60);
     }
 
-    /*--- Méthodes événementielles ---*/
+    /*-------------------------------*/
+    /*    Méthodes événementielles   */
+    /*-------------------------------*/
+
     /**
      * Traite les clics sur le pavé numérique, les outils (gomme, indice, brouillon)
      * et les boutons de gestion de partie.
@@ -297,7 +398,10 @@ public class PanelJeu extends JPanel implements ActionListener
         }
     }
 
-    /*--- Méthodes utilitaires ---*/
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
     /**
      * Affiche ou masque la barre de menu supérieure.
      *
@@ -308,7 +412,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.barreMenu.setVisible(estVisible);
     }
 
-    /** Instancie et dimensionne l'ensemble des panneaux, boutons et labels du jeu. */
+    /**
+     * Instancie et dimensionne l'ensemble des panneaux, boutons et labels du jeu.
+     */
     private void creerComposants()
     {
         this.tailleEcran       = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
@@ -436,7 +542,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnBrouillon.setFocusPainted(false);
     }
 
-    /** Assemble les sous-panneaux dans la structure {@link BorderLayout} principale. */
+    /**
+     * Assemble les sous-panneaux dans la structure {@link BorderLayout} principale.
+     */
     private void positionnerComposants()
     {
         this.creerMenuBar();
@@ -497,7 +605,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.add(this.pnlBas, BorderLayout.SOUTH);
     }
 
-    /** Attache les écouteurs sur les boutons, le fond vide (désélection) et le raccourci {@code Ctrl + Z}. */
+    /**
+     * Attache les écouteurs sur les boutons, le fond vide (désélection) et le raccourci {@code Ctrl + Z}.
+     */
     private void activerComposants()
     {
         this.configurerSurvolBouton(this.btnGomme,   Color.WHITE, ConstantesIHM.COULEUR_GRIS_SURVOL, Color.BLACK);
@@ -599,7 +709,9 @@ public class PanelJeu extends JPanel implements ActionListener
         });
     }
 
-    /** Construit la barre de menu supérieure contenant les fenêtres modales d'aide. */
+    /**
+     * Construit la barre de menu supérieure contenant les fenêtres modales d'aide.
+     */
     private void creerMenuBar()
     {
         UIManager.put("Menu.selectionBackground",     ConstantesIHM.COULEUR_BLEU_SURVOL);
@@ -653,47 +765,62 @@ public class PanelJeu extends JPanel implements ActionListener
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Lignes :</b> chaque chiffre ne doit apparaître qu'une seule fois par ligne.</p>"
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Colonnes :</b> chaque chiffre ne doit apparaître qu'une seule fois par colonne.</p>"
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Blocs 3×3 :</b> chaque chiffre ne doit apparaître qu'une seule fois dans chacun des 9 blocs 3×3.</p>"
-          + "</div></body></html>"));
+          + "</div>"
+          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Les chiffres en gras sont fixes et ne peuvent pas être modifiés. Utilisez le clic simple ou le glisser-déposer pour jouer.</div>"
+          + "</body></html>"));
 
         menuAide.add(this.creerItemAide("Les Niveaux de Difficultés", "Niveaux de Difficulté", "./images/icones/difficulte.png", btnCompris,
             "<html><body style='width: 380px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
           + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Sudoku propose 3 niveaux de difficulté :</div>"
           + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• FACILE :</b> 5 indices et blocage des doublons.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• MOYEN :</b> 3 indices et blocage des doublons.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #DC2626;'>• DIFFICILE :</b> 1 indice et saisie libre.</p>"
-          + "</div></body></html>"));
+          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• FACILE :</b> 5 indices.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• MOYEN :</b> 3 indices.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #DC2626;'>• DIFFICILE :</b> 1 indice.</p>"
+          + "</div>"
+          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Plus la difficulté est élevée, moins de chiffres seront dévoilés au départ.</div>"
+          + "</body></html>"));
 
         menuAide.add(this.creerItemAide("Utilisation des Outils", "Utilisation des Outils", "./images/icones/outils.png", btnCompris,
             "<html><body style='width: 420px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Outils disponibles en cours de partie :</div>"
+          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Outils à votre disposition en cours de partie :</div>"
           + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b>• GOMME :</b> efface le chiffre de la case sélectionnée.</p>"
-          + "<p style='margin: 6px 0;'><b>• INDICE :</b> révèle une case correcte au hasard et la verrouille.</p>"
-          + "<p style='margin: 6px 0;'><b>• VALIDER :</b> vérifie votre grille (3 essais maximum).</p>"
-          + "<p style='margin: 6px 0;'><b>• ANNULER :</b> annule votre dernier coup (Ctrl + Z).</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #1E293B;'>• GOMME :</b> efface le chiffre de la case sélectionnée.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• INDICE :</b> révèle une case correcte au hasard et la verrouille.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• VALIDER :</b> vérifie votre grille. Attention au nombre d'essais restants !</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ANNULER :</b> annule votre dernier coup (chiffre placé, effacé ou échangé).</p>"
           + "</div></body></html>"));
 
         menuAide.add(this.creerItemAide("Le Mode Brouillon", "Le Mode Brouillon", "./images/icones/brouillon.png", btnCompris,
             "<html><body style='width: 430px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
           + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Le Mode Brouillon</div>"
-          + "<p>Activez le mode (bouton bleu), sélectionnez un chiffre puis cliquez sur une case vide pour ajouter ou retirer un candidat.</p>"
-          + "</body></html>"));
+          + "<p style='margin: 0 0 10px 0;'>Le Mode Brouillon vous permet de noter plusieurs candidats sur une case :</p>"
+          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>1.</b> Activez le mode (le bouton devient bleu).</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>2.</b> Sélectionnez un chiffre sur le pavé, puis cliquez sur une case vide (ou glissez-déposez directement le chiffre dessus).</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>3.</b> Pour retirer une note, répétez l'opération avec le même chiffre.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>4.</b> Désactivez le mode pour reprendre la partie normalement.</p>"
+          + "</div></body></html>"));
 
         menuAide.add(this.creerItemAide("Astuces & Raccourcis", "Astuces & Raccourcis", "./images/icones/indice.png", btnCompris,
             "<html><body style='width: 430px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Astuces rapides :</div>"
-          + "<p>• <b>Glisser-déposer</b> depuis le pavé numérique vers une case.</p>"
-          + "<p>• <b>Clic droit</b> sur une case pour l'effacer instantanément.</p>"
-          + "<p>• <b>Échange</b> en cliquant successivement sur deux chiffres placés.</p>"
-          + "</body></html>"));
+          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Astuces pour jouer plus rapidement :</div>"
+          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• GLISSER-DÉPOSER :</b> maintenez le clic sur un chiffre du pavé et relâchez-le directement sur une case.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ANNULER (CTRL + Z) :</b> utilisez ce raccourci clavier pour revenir en arrière sans utiliser la souris.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ÉCHANGE :</b> cliquez sur deux chiffres déjà placés sur le plateau pour échanger leurs positions instantanément.</p>"
+          + "</div></body></html>"));
 
         menuAide.addSeparator();
 
         menuAide.add(this.creerItemAide("À propos", "À propos de Sudoku", "./images/icones/a-propos.png", btnCompris,
             "<html><body style='width: 380px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 17px; font-weight: bold; color: #2563EB;'>Sudoku — Version 1.0</div>"
-          + "<p>Développé par <b>Alexis COFFARD</b> (IHM) et <b>Timothé LARBI</b> (Métier).</p>"
+          + "<div style='font-size: 17px; font-weight: bold; color: #2563EB;'>Sudoku <span style='font-size: 12px; color: #64748B;'>— Version 1.0</span></div>"
+          + "<p style='margin: 8px 0 10px 0; color: #475569;'>Projet informatique développé par :</p>"
+          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
+          + "<p style='margin: 5px 0;'><b>• Alexis COFFARD</b> (Interface Graphique &amp; Ergonomie)</p>"
+          + "<p style='margin: 5px 0;'><b>• Timothé LARBI</b> (Moteur logique &amp; Métier)</p>"
+          + "</div>"
+          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Merci d'avoir joué !</div>"
           + "</body></html>"));
 
         this.barreMenu.add(Box.createHorizontalGlue());
@@ -704,11 +831,11 @@ public class PanelJeu extends JPanel implements ActionListener
     /**
      * Crée un élément du menu Aide ouvrant une fenêtre d'information modale.
      *
-     * @param libelleMenu  Intitulé dans le menu
+     * @param libelleMenu  Intitulé affiché dans le menu déroulant
      * @param titreFenetre Titre de la boîte de dialogue
-     * @param cheminIcone  Icône affichée à gauche du message
-     * @param btnCompris   Bouton de fermeture
-     * @param html         Contenu HTML formaté
+     * @param cheminIcone  Chemin relatif vers l'icône de la boîte de dialogue
+     * @param btnCompris   Bouton de fermeture de la fenêtre
+     * @param html         Contenu HTML formaté de l'aide
      * @return Élément de menu configuré
      */
     private JMenuItem creerItemAide(String libelleMenu, String titreFenetre, String cheminIcone, JButton btnCompris, String html)
@@ -724,7 +851,9 @@ public class PanelJeu extends JPanel implements ActionListener
         return item;
     }
 
-    /** Construit graphiquement les 9 blocs 3x3 et les 81 cellules avec leur double vue {@link CardLayout}. */
+    /**
+     * Construit graphiquement les 9 blocs 3x3 et les 81 cellules avec leur double vue {@link CardLayout}.
+     */
     public void dessinerPlateau()
     {
         this.pnlPlateau.removeAll();
@@ -809,7 +938,9 @@ public class PanelJeu extends JPanel implements ActionListener
         }
     }
 
-    /** Crée les 9 boutons du pavé numérique et active le glisser-déposer vers les cases. */
+    /**
+     * Crée les 9 boutons du pavé numérique et active le glisser-déposer vers les cases.
+     */
     public void dessinerBoutons()
     {
         this.pnlNbres.removeAll();
@@ -934,7 +1065,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.majBoutons();
     }
 
-    /** Synchronise les 81 cases graphiques avec l'état du modèle (sélection, validation, brouillon). */
+    /**
+     * Synchronise les 81 cases graphiques avec l'état du modèle (sélection, validation, brouillon).
+     */
     public void majPlateau()
     {
         for (int ligB = 0; ligB < 3; ligB++)
@@ -1001,7 +1134,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.repaint();
     }
 
-    /** Met à jour le compteur d'exemplaires restants (0 à 9) sous chaque chiffre du pavé numérique. */
+    /**
+     * Met à jour le compteur d'exemplaires restants (0 à 9) sous chaque chiffre du pavé numérique.
+     */
     public void majBoutons()
     {
         if (this.grpBtn != null)
@@ -1047,7 +1182,9 @@ public class PanelJeu extends JPanel implements ActionListener
         timer.start();
     }
 
-    /** Initialise le nombre d'indices selon la difficulté (5 Facile, 3 Moyen, 1 Difficile). */
+    /**
+     * Initialise le nombre d'indices selon la difficulté (5 Facile, 3 Moyen, 1 Difficile).
+     */
     private void initBoutonIndice()
     {
         int difficulte = this.ctrl.getDifficulte();
@@ -1056,20 +1193,26 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnIndice.setEnabled(this.nbIndicesRestants > 0);
     }
 
-    /** Réinitialise le compteur de validations à {@code NB_VALIDATIONS_MAX}. */
+    /**
+     * Réinitialise le compteur de validations à {@code NB_VALIDATIONS_MAX}.
+     */
     private void initNbValidations()
     {
         this.nbValidationsRestantes = NB_VALIDATIONS_MAX;
         this.majAffichageValidation();
     }
 
-    /** Actualise le label affichant les validations restantes. */
+    /**
+     * Actualise le label affichant les validations restantes.
+     */
     private void majAffichageValidation()
     {
         this.lblNbValidations.setText(String.valueOf(this.nbValidationsRestantes));
     }
 
-    /** Efface toutes les saisies et notes de brouillon du joueur en conservant la grille de départ. */
+    /**
+     * Efface toutes les saisies et notes de brouillon du joueur en conservant la grille de départ.
+     */
     public void reset()
     {
         this.ligBlocSelect  = -1;
@@ -1121,7 +1264,9 @@ public class PanelJeu extends JPanel implements ActionListener
         this.majPlateau();
     }
 
-    /** Génère une nouvelle grille vierge de même difficulté et réinitialise les compteurs. */
+    /**
+     * Génère une nouvelle grille vierge de même difficulté et réinitialise les compteurs.
+     */
     public void restart()
     {
         this.ctrl.resetJeu();
@@ -1146,12 +1291,36 @@ public class PanelJeu extends JPanel implements ActionListener
         this.majPlateau();
     }
 
-    /*--- Classes internes ---*/
-    /** Écouteur souris gérant le clic gauche (sélection, placement, échange, brouillon) et le clic droit (effacement). */
+    /*-------------------------------*/
+    /*       Classes internes        */
+    /*-------------------------------*/
+
+    /**
+     * Écouteur souris attaché à chaque case du plateau pour gérer le clic gauche
+     * (sélection, placement, échange entre deux cases, brouillon) et le clic droit (effacement).
+     */
     private class GereSouris extends MouseAdapter
     {
-        private int ligBloc, colBloc, ligCase, colCase;
+        /** Indice de ligne du bloc de la case écoutée (0 à 2) */
+        private int ligBloc;
 
+        /** Indice de colonne du bloc de la case écoutée (0 à 2) */
+        private int colBloc;
+
+        /** Indice de ligne interne de la case écoutée (0 à 2) */
+        private int ligCase;
+
+        /** Indice de colonne interne de la case écoutée (0 à 2) */
+        private int colCase;
+
+        /**
+         * Mémorise les coordonnées 4D de la case associée à cet écouteur.
+         *
+         * @param lig  Indice de ligne du bloc (0 à 2)
+         * @param col  Indice de colonne du bloc (0 à 2)
+         * @param lig2 Indice de ligne interne (0 à 2)
+         * @param col2 Indice de colonne interne (0 à 2)
+         */
         public GereSouris(int lig, int col, int lig2, int col2)
         {
             this.ligBloc = lig;
@@ -1160,6 +1329,11 @@ public class PanelJeu extends JPanel implements ActionListener
             this.colCase = col2;
         }
 
+        /**
+         * Gère les clics souris sur la case (effacement au clic droit, échange, placement ou note brouillon).
+         *
+         * @param e Événement souris déclenché
+         */
         @Override
         public void mousePressed(MouseEvent e)
         {
@@ -1270,6 +1444,11 @@ public class PanelJeu extends JPanel implements ActionListener
             }
         }
 
+        /**
+         * Met en surbrillance la case survolée si elle est modifiable et adapte le curseur.
+         *
+         * @param e Événement d'entrée de souris
+         */
         @Override
         public void mouseEntered(MouseEvent e)
         {
@@ -1286,6 +1465,11 @@ public class PanelJeu extends JPanel implements ActionListener
                 tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
         }
 
+        /**
+         * Rétablit le fond blanc et le curseur par défaut lorsque la souris quitte la case.
+         *
+         * @param e Événement de sortie de souris
+         */
         @Override
         public void mouseExited(MouseEvent e)
         {
@@ -1299,11 +1483,32 @@ public class PanelJeu extends JPanel implements ActionListener
         }
     }
 
-    /** Gestionnaire de dépôt permettant de relâcher un chiffre glissé depuis le pavé numérique. */
+    /**
+     * Gestionnaire de dépôt permettant de relâcher par glisser-déposer un chiffre du pavé
+     * directement sur une case modifiable ou dans sa grille de brouillon.
+     */
     private class GereDepot extends TransferHandler
     {
-        private int ligBloc, colBloc, ligCase, colCase;
+        /** Indice de ligne du bloc de la case réceptrice (0 à 2) */
+        private int ligBloc;
 
+        /** Indice de colonne du bloc de la case réceptrice (0 à 2) */
+        private int colBloc;
+
+        /** Indice de ligne interne de la case réceptrice (0 à 2) */
+        private int ligCase;
+
+        /** Indice de colonne interne de la case réceptrice (0 à 2) */
+        private int colCase;
+
+        /**
+         * Mémorise les coordonnées 4D de la case réceptrice.
+         *
+         * @param lig  Indice de ligne du bloc (0 à 2)
+         * @param col  Indice de colonne du bloc (0 à 2)
+         * @param lig2 Indice de ligne interne (0 à 2)
+         * @param col2 Indice de colonne interne (0 à 2)
+         */
         public GereDepot(int lig, int col, int lig2, int col2)
         {
             this.ligBloc = lig;
@@ -1312,6 +1517,12 @@ public class PanelJeu extends JPanel implements ActionListener
             this.colCase = col2;
         }
 
+        /**
+         * Indique si le composant accepte le dépôt d'une donnée textuelle (uniquement si la case est modifiable).
+         *
+         * @param support Contexte de transfert glisser-déposer
+         * @return {@code true} si le dépôt est autorisé sur cette case, {@code false} sinon
+         */
         @Override
         public boolean canImport(TransferSupport support)
         {
@@ -1320,6 +1531,12 @@ public class PanelJeu extends JPanel implements ActionListener
             return ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
         }
 
+        /**
+         * Exécute l'importation du chiffre relâché sur la case (en mode brouillon ou en mode normal).
+         *
+         * @param support Contexte de transfert contenant la valeur glissée
+         * @return {@code true} si l'insertion a réussi, {@code false} sinon
+         */
         @Override
         public boolean importData(TransferSupport support)
         {

@@ -5,7 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Gère l'historique dynamique des coups (placement, effacement, échange) afin de permettre leur annulation.
+ * Gère l'historique dynamique des actions du joueur (placement, effacement, échange)
+ * selon une structure LIFO (dernier entré, premier sorti) pour la fonction d'annulation.
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
@@ -13,15 +14,24 @@ import java.util.List;
  */
 public class Pile
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Liste séquentielle mémorisant les opérations effectuées sous forme de chaînes descriptives */
     private List<String> pile;
+
+    /** Référence vers le contrôleur permettant d'exécuter l'opération inverse lors d'un dépilage */
     private Controleur   ctrl;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
-     * Initialise une pile d'historique vide reliée au contrôleur.
+     * Initialise une pile d'historique vide reliée au contrôleur de l'application.
      *
-     * @param ctrl Référence vers le contrôleur de l'application
+     * @param ctrl Référence vers le contrôleur
      */
     public Pile(Controleur ctrl)
     {
@@ -29,28 +39,40 @@ public class Pile
         this.ctrl = ctrl;
     }
 
-    /*--- Getters ---*/
-    /** @return {@code true} si aucune action n'est enregistrée dans l'historique */
+    /*-------------------------------*/
+    /*            Getters            */
+    /*-------------------------------*/
+
+    /**
+     * Indique si l'historique des actions est actuellement vide.
+     *
+     * @return {@code true} si aucun coup n'est enregistré, {@code false} sinon
+     */
     public boolean estVide()
     {
         return this.pile.isEmpty();
     }
 
-    /*--- Méthodes utilitaires ---*/
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
     /**
      * Ajoute une action sérialisée au sommet de la pile.
      *
-     * @param action Chaîne décrivant l'opération effectuée
+     * @param action Chaîne décrivant l'opération effectuée et ses coordonnées
      */
     public void empiler(String action)
     {
         this.pile.add(action);
     }
 
-    /** Retire la dernière action enregistrée (LIFO) et déclenche son opération inverse. */
+    /**
+     * Retire la dernière action enregistrée au sommet de la pile et déclenche son annulation.
+     */
     public void depiler()
     {
-        // On ne dépile que s'il reste au moins un coup dans l'historique
+        // On vérifie que la pile contient au moins un coup avant d'extraire le dernier élément
         if (!this.pile.isEmpty())
         {
             String derniereAction = this.pile.remove(this.pile.size() - 1);
@@ -58,29 +80,32 @@ public class Pile
         }
     }
 
-    /** Vide intégralement l'historique des actions (utilisé lors d'une réinitialisation). */
+    /**
+     * Vide intégralement l'historique des actions (appelé lors d'une réinitialisation du plateau).
+     */
     public void viderPile()
     {
         this.pile.clear();
     }
 
     /**
-     * Découpe une chaîne d'action enregistrée et exécute l'opération inverse via le contrôleur.
+     * Analyse une chaîne d'action enregistrée et appelle le contrôleur pour exécuter l'opération inverse.
      *
      * @param res Chaîne sérialisée au format {@code "action valeur [ligB,colB] [ligC,colC]"}
      */
     public void decomposeur(String res)
     {
+        // Ignore toute chaîne nulle ou vide par sécurité
         if (res == null || res.isBlank())
             return;
 
-        // Nettoyage des crochets et virgules pour extraire le nom de l'action et ses paramètres entiers
+        // Remplace les crochets et virgules par des espaces pour isoler chaque jeton numérique
         String[] parties = res.replaceAll("[\\[\\],]", " ").trim().split("\\s+");
         String action    = parties[0];
 
         switch (action)
         {
-            // Annulation d'un placement : on restaure l'ancienne valeur (0 si la case était vide)
+            // Annulation d'un placement : on restaure la valeur précédente (ou on vide si c'était 0)
             case "setNbrCase" ->
             {
                 int val  = Integer.parseInt(parties[1]);
@@ -95,7 +120,7 @@ public class Pile
                     this.ctrl.setNbrCase(lig1, col1, lig2, col2, val);
             }
 
-            // Annulation d'un effacement : on réinscrit le chiffre qui avait été supprimé
+            // Annulation d'un effacement : on réinscrit le chiffre qui avait été retiré
             case "effacerChiffre" ->
             {
                 int val  = Integer.parseInt(parties[1]);
@@ -107,7 +132,7 @@ public class Pile
                 this.ctrl.setNbrCase(lig1, col1, lig2, col2, val);
             }
 
-            // Annulation d'un échange : on ré-échange les deux mêmes cases pour rétablir leur position initiale
+            // Annulation d'un échange : on permute à nouveau les deux cases concernées
             case "echangerNbr" ->
             {
                 int lig1 = Integer.parseInt(parties[1]);
@@ -126,7 +151,11 @@ public class Pile
         }
     }
 
-    /** @return Représentation textuelle de la pile pour le débogage */
+    /**
+     * Retourne une représentation textuelle du contenu de la pile (utile pour le débogage).
+     *
+     * @return Chaîne listant les actions empilées
+     */
     public String afficherPile()
     {
         return this.pile.toString();

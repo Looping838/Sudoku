@@ -14,16 +14,35 @@ import javax.swing.*;
  */
 public class PanelAccueil extends JPanel implements ActionListener
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Référence vers le contrôleur de l'application */
     private Controleur ctrl;
+
+    /** Référence vers la fenêtre principale */
     private FrameJeu   frame;
+
+    /** Indice de ce panneau dans {@link FrameJeu} (0) */
     private int        indice;
+
+    /** Bouton principal permettant d'accéder au choix de difficulté */
     private JButton    btnJouer;
+
+    /** Bouton permettant de fermer l'application */
     private JButton    btnQuitter;
+
+    /** Label affichant le logo animé du titre Sudoku */
     private JLabel     lblTitre;
+
+    /** Slogan affiché sous le logo principal */
     private JLabel     lblSousTitre;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
      * Initialise et agence les composants de l'écran d'accueil.
      *
@@ -47,31 +66,39 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    /*--- Méthodes événementielles ---*/
+    /*-------------------------------*/
+    /*    Méthodes événementielles   */
+    /*-------------------------------*/
+
     /**
      * Gère les clics sur les boutons Jouer et Quitter.
      *
-     * @param e Événement d'action déclenché
+     * @param e Événement d'action déclenché par le bouton cliqué
      */
     @Override
     public void actionPerformed(ActionEvent e)
     {
-        // Navigation vers l'écran de choix de difficulté (indice + 1)
+        // Bascule vers l'écran de choix de difficulté (indice + 1)
         if (e.getSource() == this.btnJouer)
         {
             this.frame.creerPanelChoixDiff();
             this.frame.setPnl(this.frame.getPnl(this.indice + 1));
         }
 
-        // Fermeture propre de l'application
+        // Ferme proprement l'application
         if (e.getSource() == this.btnQuitter)
         {
             System.exit(0);
         }
     }
 
-    /*--- Méthodes utilitaires ---*/
-    /** Instancie et stylise le logo, le sous-titre et les boutons de l'accueil. */
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
+    /**
+     * Instancie et met en forme le logo, le sous-titre et les boutons de l'accueil.
+     */
     private void creerComposants()
     {
         this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.gif"));
@@ -95,7 +122,9 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.btnQuitter.setPreferredSize(new Dimension(250, 60));
     }
 
-    /** Dispose verticalement les éléments centrés à l'aide d'un {@link GridBagLayout}. */
+    /**
+     * Dispose verticalement les éléments centrés à l'aide d'un {@link GridBagLayout}.
+     */
     private void positionnerComposants()
     {
         GridBagConstraints gbc = new GridBagConstraints();
@@ -118,13 +147,15 @@ public class PanelAccueil extends JPanel implements ActionListener
         gbc.insets = new Insets(0, 0, 0, 0);
         this.add(this.btnQuitter, gbc);
 
-        // Ressort vertical absorbant l'espace restant en bas de l'écran
+        // Ressort vertical absorbant l'espace libre en bas de la fenêtre
         gbc.gridy   = 4;
         gbc.weighty = 1.0;
         this.add(Box.createVerticalGlue(), gbc);
     }
 
-    /** Attache les écouteurs de clic et d'effets de survol aux boutons. */
+    /**
+     * Attache les écouteurs de clic et d'effets visuels au survol aux boutons.
+     */
     private void activerComposants()
     {
         this.btnJouer.addActionListener(this);

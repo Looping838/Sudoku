@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Représente le plateau 9x9 du Sudoku structuré en 3x3 blocs ({@link Grille}), ainsi que sa solution complète.
+ * Représente le plateau complet 9x9 du Sudoku structuré en une matrice 3x3 de blocs ({@link Grille}),
+ * ainsi que la solution complète générée en début de partie.
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
@@ -12,12 +13,23 @@ import java.util.List;
  */
 public class Plateau
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Matrice 3x3 des blocs constituant la grille de jeu */
     private Grille[][] plateau;
+
+    /** Matrice 9x9 mémorisant la grille complète valide pour la vérification et les indices */
     private int[][]    solution;
 
-    /*--- Constructeur ---*/
-    /** Initialise la matrice 3x3 de blocs et le tableau 9x9 mémorisant la solution. */
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
+    /**
+     * Initialise la matrice 3x3 de blocs et le tableau 9x9 de solution.
+     */
     public Plateau()
     {
         this.plateau  = new Grille[3][3];
@@ -25,12 +37,19 @@ public class Plateau
         this.initPlateau();
     }
 
-    /*--- Getters ---*/
-    /** @return Matrice 3x3 des blocs {@link Grille} */
+    /*-------------------------------*/
+    /*            Getters            */
+    /*-------------------------------*/
+
+    /**
+     * Retourne la matrice 3x3 des blocs du plateau.
+     *
+     * @return Tableau bidimensionnel de {@link Grille}
+     */
     public Grille[][] getPlateau() { return this.plateau; }
 
     /**
-     * Retourne le bloc 3x3 situé aux indices de bloc donnés.
+     * Retourne le bloc 3x3 situé aux coordonnées de bloc spécifiées.
      *
      * @param lig Indice de ligne du bloc (0 à 2)
      * @param col Indice de colonne du bloc (0 à 2)
@@ -39,7 +58,7 @@ public class Plateau
     public Grille getGrille(int lig, int col) { return this.plateau[lig][col]; }
 
     /**
-     * Retourne le chiffre attendu dans la solution aux coordonnées globales (0 à 8).
+     * Retourne le chiffre attendu dans la solution aux coordonnées globales données.
      *
      * @param ligGlob Indice de ligne globale (0 à 8)
      * @param colGlob Indice de colonne globale (0 à 8)
@@ -48,25 +67,30 @@ public class Plateau
     public int getSolution(int ligGlob, int colGlob) { return this.solution[ligGlob][colGlob]; }
 
     /**
-     * Compte le nombre total d'exemplaires d'un chiffre actuellement placés sur les 81 cases.
+     * Compte le nombre total d'exemplaires d'un chiffre actuellement présents sur les 81 cases.
      *
      * @param nombre Chiffre recherché (1 à 9)
-     * @return Nombre d'occurrences sur le plateau
+     * @return Nombre d'apparitions sur la grille
      */
     public int getNbOccurrences(int nombre)
     {
         int cpt = 0;
-        // Parcours des 9 blocs puis des 9 cases de chaque bloc
+
+        // Parcours exhaustif des 9 blocs et des 9 cases de chaque bloc
         for (int lig = 0; lig < 3; lig++)
             for (int col = 0; col < 3; col++)
                 for (int l = 0; l < 3; l++)
                     for (int c = 0; c < 3; c++)
                         if (this.plateau[lig][col].getCase(l, c).getNombre() == nombre)
                             cpt++;
+
         return cpt;
     }
 
-    /*--- Setters ---*/
+    /*-------------------------------*/
+    /*            Setters            */
+    /*-------------------------------*/
+
     /**
      * Inscrit un chiffre valide (0 à 9) dans la case désignée par ses coordonnées 4D.
      *
@@ -74,11 +98,11 @@ public class Plateau
      * @param col  Indice de colonne du bloc (0 à 2)
      * @param lig2 Indice de ligne dans le bloc (0 à 2)
      * @param col2 Indice de colonne dans le bloc (0 à 2)
-     * @param nbr  Chiffre à inscrire (0 pour vider, 1 à 9 sinon)
+     * @param nbr  Chiffre à placer (0 pour vider, 1 à 9 sinon)
      */
     public void setNombre(int lig, int col, int lig2, int col2, int nbr)
     {
-        // Ignore toute valeur hors de l'intervalle autorisé [0..9]
+        // Filtre toute valeur invalide hors de [0..9]
         if (nbr < 0 || nbr > 9)
             return;
 
@@ -86,8 +110,8 @@ public class Plateau
     }
 
     /**
-     * Génère une grille complète valide, sauvegarde sa solution puis masque un nombre de cases
-     * dépendant de la difficulté choisie.
+     * Génère une grille complète valide, sauvegarde sa solution puis masque
+     * un nombre de cases dépendant du niveau de difficulté choisi.
      *
      * @param difficulte Niveau de difficulté (0 : Facile, 1 : Moyen, 2 : Difficile)
      */
@@ -96,7 +120,7 @@ public class Plateau
         this.initPlateau();
         this.remplirGrille(0);
 
-        // 1. Copie de la grille complète résolue dans la matrice solution 9x9
+        // 1. Sauvegarde intégrale de la grille résolue dans la matrice solution 9x9
         for (int ligGlob = 0; ligGlob < 9; ligGlob++)
         {
             for (int colGlob = 0; colGlob < 9; colGlob++)
@@ -107,14 +131,14 @@ public class Plateau
             }
         }
 
-        // 2. Détermination du nombre de trous selon le niveau (40 Facile, 50 Moyen, 58 Difficile)
+        // 2. Définition du nombre de cases à masquer selon la difficulté (40 Facile, 50 Moyen, 58 Difficile)
         int nbCasesASupprimer = 40;
         if (difficulte == 1)
             nbCasesASupprimer = 50;
         else if (difficulte == 2)
             nbCasesASupprimer = 58;
 
-        // 3. Suppression aléatoire des cases jouables tant que le quota n'est pas atteint
+        // 3. Suppression aléatoire de cases distinctes jusqu'à atteindre le quota prévu
         int supprimees = 0;
         while (supprimees < nbCasesASupprimer)
         {
@@ -126,7 +150,7 @@ public class Plateau
             int ligCase = ligGlob % 3;
             int colCase = colGlob % 3;
 
-            // Vérifie que la case tirée au sort n'a pas déjà été vidée
+            // On ne décrémente le quota que si la case tirée au sort n'était pas déjà vide
             if (!this.plateau[ligBloc][colBloc].getCase(ligCase, colCase).estVide())
             {
                 this.plateau[ligBloc][colBloc].getCase(ligCase, colCase).setNombre(0);
@@ -134,7 +158,7 @@ public class Plateau
             }
         }
 
-        // 4. Verrouillage des cases restantes pour qu'elles soient non modifiables par le joueur
+        // 4. Verrouillage des cases restées visibles afin qu'elles soient non modifiables
         for (int lig = 0; lig < 3; lig++)
             for (int col = 0; col < 3; col++)
                 for (int l = 0; l < 3; l++)
@@ -143,8 +167,13 @@ public class Plateau
                             this.plateau[lig][col].getCase(l, c).setEstModifiable(false);
     }
 
-    /*--- Méthodes utilitaires ---*/
-    /** Instancie les 9 blocs 3x3 vides composant le plateau. */
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
+    /**
+     * Instancie les 9 blocs 3x3 vides composant le plateau.
+     */
     public void initPlateau()
     {
         for (int ligne = 0; ligne < this.plateau.length; ligne++)
@@ -153,18 +182,19 @@ public class Plateau
     }
 
     /**
-     * Vérifie si un chiffre est déjà présent sur la même ligne globale ou la même colonne globale.
+     * Vérifie si un chiffre apparaît déjà sur la même ligne globale ou la même colonne globale
+     * que la case ciblée.
      *
      * @param lig    Indice de ligne du bloc (0 à 2)
      * @param col    Indice de colonne du bloc (0 à 2)
      * @param lig2   Indice de ligne dans le bloc (0 à 2)
      * @param col2   Indice de colonne dans le bloc (0 à 2)
      * @param nombre Chiffre recherché (1 à 9)
-     * @return {@code true} si un doublon existe sur la ligne ou la colonne, {@code false} sinon
+     * @return {@code true} en cas de doublon sur la ligne ou la colonne, {@code false} sinon
      */
     public boolean estPresent(int lig, int col, int lig2, int col2, int nombre)
     {
-        // Conversion des coordonnées locales (bloc + case) en coordonnées globales [0..8]
+        // Conversion des coordonnées 4D (bloc + case) en coordonnées globales [0..8]
         int ligneGlobale = lig * 3 + lig2;
         int colGlobale   = col * 3 + col2;
 
@@ -176,7 +206,7 @@ public class Plateau
                 {
                     for (int c = 0; c < 3; c++)
                     {
-                        // Ne teste que les cases appartenant à la même ligne ou colonne globale
+                        // Filtre uniquement les cases situées sur la même ligne ou colonne globale
                         if (ligne * 3 + l == ligneGlobale || colonne * 3 + c == colGlobale)
                             if (this.plateau[ligne][colonne].getCase(l, c).getNombre() == nombre)
                                 return true;
@@ -188,13 +218,13 @@ public class Plateau
     }
 
     /**
-     * Vérifie si le chiffre d'une case correspond exactement à celui de la solution.
+     * Vérifie si le chiffre d'une case correspond exactement à la valeur attendue dans la solution.
      *
      * @param ligBloc Indice de ligne du bloc (0 à 2)
      * @param colBloc Indice de colonne du bloc (0 à 2)
      * @param ligCase Indice de ligne dans le bloc (0 à 2)
      * @param colCase Indice de colonne dans le bloc (0 à 2)
-     * @return {@code true} si la case est juste, {@code false} sinon
+     * @return {@code true} si la case est valide, {@code false} sinon
      */
     public boolean estCaseValide(int ligBloc, int colBloc, int ligCase, int colCase)
     {
@@ -203,10 +233,10 @@ public class Plateau
     }
 
     /**
-     * Indique si un chiffre a atteint ses 9 placements sur la grille.
+     * Indique si un chiffre a été placé 9 fois sur le plateau.
      *
      * @param nombre Chiffre testé (1 à 9)
-     * @return {@code true} si les 9 exemplaires sont posés
+     * @return {@code true} si les 9 exemplaires sont placés, {@code false} sinon
      */
     public boolean estComplet(int nombre)
     {
@@ -214,28 +244,32 @@ public class Plateau
     }
 
     /**
-     * Vérifie si l'intégralité des 81 cases correspond à la solution.
+     * Vérifie si l'ensemble des 81 cases du plateau correspond à la solution.
      *
      * @return {@code true} si la grille est entièrement résolue, {@code false} sinon
      */
     public boolean estResolu()
     {
-        // Dès qu'une seule case diffère de la solution, la grille n'est pas résolue
+        // Dès qu'une seule case diffère de la solution, la partie n'est pas encore gagnée
         for (int lig = 0; lig < 3; lig++)
             for (int col = 0; col < 3; col++)
                 for (int l = 0; l < 3; l++)
                     for (int c = 0; c < 3; c++)
                         if (!this.estCaseValide(lig, col, l, c))
                             return false;
+
         return true;
     }
 
-    /** Révèle la bonne valeur sur une case modifiable non résolue choisie au hasard et la verrouille. */
+    /**
+     * Révèle la bonne valeur sur une case modifiable non encore résolue choisie au hasard,
+     * puis la verrouille définitivement.
+     */
     public void donnerIndice()
     {
         List<int[]> lstIndices = new ArrayList<>();
 
-        // Collecte toutes les cases modifiables dont la valeur actuelle n'est pas encore la bonne
+        // Recense toutes les cases jouables qui sont vides ou contiennent une erreur
         for (int lig1 = 0; lig1 < 3; lig1++)
         {
             for (int col1 = 0; col1 < 3; col1++)
@@ -254,7 +288,7 @@ public class Plateau
             }
         }
 
-        // Si au moins une case éligible existe, on en choisit une au hasard et on la verrouille
+        // Tire au sort l'une des cases éligibles, inscrit sa solution et la verrouille
         if (!lstIndices.isEmpty())
         {
             int[] indice = lstIndices.get((int) (Math.random() * lstIndices.size()));
@@ -266,15 +300,16 @@ public class Plateau
     }
 
     /**
-     * Retourne un tableau contenant les chiffres de 1 à 9 mélangés selon l'algorithme de Fisher-Yates.
+     * Génère un tableau contenant les chiffres de 1 à 9 mélangés aléatoirement
+     * selon l'algorithme de Fisher-Yates.
      *
-     * @return Tableau d'entiers de 1 à 9 dans un ordre aléatoire
+     * @return Tableau d'entiers de 1 à 9 mélangé
      */
     private int[] melangerChiffres()
     {
         int[] chiffres = {1, 2, 3, 4, 5, 6, 7, 8, 9};
 
-        // Mélange en place de Fisher-Yates pour garantir une génération de grille imprévisible
+        // Mélange en place garantissant une équiprobabilité de toutes les permutations
         for (int i = chiffres.length - 1; i > 0; i--)
         {
             int j       = (int) (Math.random() * (i + 1));
@@ -286,18 +321,18 @@ public class Plateau
     }
 
     /**
-     * Remplit récursivement les 81 cases de la grille par backtracking.
+     * Remplit récursivement les 81 cases de la grille par backtracking (retour sur trace).
      *
-     * @param indexCase Position linéaire courante (0 à 81)
-     * @return {@code true} si la grille est complète et valide, {@code false} s'il faut revenir en arrière
+     * @param indexCase Position linéaire courante dans la grille (de 0 à 81)
+     * @return {@code true} si une grille complète valide a été construite, {@code false} s'il faut revenir en arrière
      */
     private boolean remplirGrille(int indexCase)
     {
-        // Condition d'arrêt : les 81 cases (indices 0 à 80) ont été remplies avec succès
+        // Condition d'arrêt : les 81 cases (indices 0 à 80) ont toutes reçu un chiffre valide
         if (indexCase == 81)
             return true;
 
-        // Conversion de l'index linéaire [0..80] en coordonnées globales puis coordonnées de bloc/case
+        // Conversion de l'index linéaire [0..80] en coordonnées globales puis locales (bloc/case)
         int ligGlob = indexCase / 9;
         int colGlob = indexCase % 9;
         int ligBloc = ligGlob / 3;
@@ -311,17 +346,17 @@ public class Plateau
         {
             int nbr = chiffres[i];
 
-            // Teste si le chiffre respecte simultanément la ligne, la colonne et le bloc 3x3
+            // Vérifie l'absence de conflit sur la ligne, la colonne et le bloc 3x3
             if (!this.estPresent(ligBloc, colBloc, ligCase, colCase, nbr)
                 && !this.plateau[ligBloc][colBloc].estPresent(nbr))
             {
                 this.plateau[ligBloc][colBloc].getCase(ligCase, colCase).setNombre(nbr);
 
-                // Appel récursif sur la case suivante
+                // Poursuit le remplissage sur la case suivante
                 if (this.remplirGrille(indexCase + 1))
                     return true;
 
-                // Impasse : réinitialisation de la case (backtrack) avant de tester le chiffre suivant
+                // Impasse rencontrée plus loin : on annule ce choix (backtrack) avant d'essayer un autre chiffre
                 this.plateau[ligBloc][colBloc].getCase(ligCase, colCase).setNombre(0);
             }
         }

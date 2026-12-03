@@ -5,7 +5,8 @@ import java.awt.*;
 import javax.swing.*;
 
 /**
- * Fenêtre principale de l'application Sudoku gérant la navigation entre les 4 écrans du jeu.
+ * Fenêtre principale de l'application Sudoku gérant l'affichage et la navigation
+ * entre les quatre écrans du jeu (accueil, difficulté, plateau et résultat).
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
@@ -13,12 +14,23 @@ import javax.swing.*;
  */
 public class FrameJeu extends JFrame
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Référence vers le contrôleur de l'application */
     private Controleur ctrl;
+
+    /** Panneau actuellement affiché au centre de la fenêtre */
     private JPanel     panelActif;
+
+    /** Tableau stockant les 4 écrans : [0]=Accueil, [1]=ChoixDiff, [2]=Jeu, [3]=Resultat */
     private JPanel[]   tabPanel;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
      * Initialise la fenêtre plein écran, son icône et affiche l'écran d'accueil.
      *
@@ -34,7 +46,7 @@ public class FrameJeu extends JFrame
         ImageIcon icone = new ImageIcon("./images/icones/sudoku.png");
         this.setIconImage(icone.getImage());
 
-        // Tableau référençant les 4 écrans : 0=Accueil, 1=ChoixDiff, 2=Jeu, 3=Resultat
+        // Initialisation du tableau des vues avec l'écran d'accueil en position 0
         this.tabPanel    = new JPanel[4];
         this.tabPanel[0] = new PanelAccueil(this.ctrl, this, 0);
 
@@ -46,22 +58,34 @@ public class FrameJeu extends JFrame
         this.setVisible(true);
     }
 
-    /*--- Getters ---*/
+    /*-------------------------------*/
+    /*            Getters            */
+    /*-------------------------------*/
+
     /**
-     * @param indice Indice du panneau (0 à 3)
-     * @return Panneau correspondant dans {@code tabPanel}
+     * Retourne le panneau enregistré à l'indice spécifié.
+     *
+     * @param indice Indice du panneau dans {@code tabPanel} (0 à 3)
+     * @return Panneau correspondant
      */
     public JPanel getPnl(int indice) { return this.tabPanel[indice]; }
 
-    /** @return Chaîne formatée du nombre d'essais de validation restants */
+    /**
+     * Retourne le texte formaté indiquant le nombre de validations restantes de la partie.
+     *
+     * @return Chaîne récapitulative des validations restantes
+     */
     public String getNbValidationsRestantes()
     {
         return String.format("Nombre de validations restantes : %d ", ((PanelJeu) this.tabPanel[2]).getNbValidationsRestantes());
     }
 
-    /*--- Setters ---*/
+    /*-------------------------------*/
+    /*            Setters            */
+    /*-------------------------------*/
+
     /**
-     * Remplace le panneau affiché au centre de la fenêtre et force le recalcul de l'affichage.
+     * Remplace le panneau affiché au centre de la fenêtre et rafraîchit l'affichage.
      *
      * @param pnl Nouveau panneau à afficher
      */
@@ -75,34 +99,41 @@ public class FrameJeu extends JFrame
         this.revalidate();
     }
 
-    /*--- Méthodes utilitaires ---*/
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
     /**
      * Affiche ou masque la barre de menu supérieure du panneau de jeu.
      *
-     * @param estVisible {@code true} pour afficher, {@code false} pour masquer
+     * @param estVisible {@code true} pour afficher la barre de menu, {@code false} pour la masquer
      */
     public void cacherMenuBar(boolean estVisible)
     {
         ((PanelJeu) this.tabPanel[2]).cacherMenuBar(estVisible);
     }
 
-    /** Instancie l'écran de sélection de la difficulté. */
+    /**
+     * Instancie l'écran de sélection de la difficulté.
+     */
     public void creerPanelChoixDiff()
     {
         this.tabPanel[1] = new PanelChoixDiff(this.ctrl, this, 1);
     }
 
-    /** Instancie l'écran principal de jeu. */
+    /**
+     * Instancie l'écran principal de jeu.
+     */
     public void creerPanelJeu()
     {
         this.tabPanel[2] = new PanelJeu(this.ctrl, this, 2);
     }
 
     /**
-     * Crée et affiche l'écran de fin de partie (victoire ou défaite).
+     * Instancie et affiche l'écran de fin de partie (victoire ou défaite).
      *
      * @param estVictoire {@code true} si le joueur a gagné, {@code false} sinon
-     * @param temps       Temps total écoulé formaté
+     * @param temps       Temps écoulé formaté durant la partie
      */
     public void afficherPanelResultat(boolean estVictoire, String temps)
     {
@@ -110,7 +141,9 @@ public class FrameJeu extends JFrame
         this.setPnl(this.tabPanel[3]);
     }
 
-    /** Réinitialise le métier et relance une nouvelle grille avec la même difficulté. */
+    /**
+     * Réinitialise le moteur métier et relance une nouvelle grille avec la même difficulté.
+     */
     public void restartJeu()
     {
         this.ctrl.resetJeu();
@@ -119,7 +152,7 @@ public class FrameJeu extends JFrame
     }
 
     /**
-     * Charge une image et la redimensionne avec lissage.
+     * Charge une image depuis un chemin relatif et la redimensionne avec lissage.
      *
      * @param chemin   Chemin relatif vers le fichier image
      * @param longueur Largeur souhaitée en pixels

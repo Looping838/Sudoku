@@ -9,23 +9,39 @@ package metier;
  */
 public class Grille
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Matrice bidimensionnelle 3x3 contenant les 9 cases du bloc */
     private Case[][] grille;
 
-    /*--- Constructeur ---*/
-    /** Instancie la matrice 3x3 et initialise ses 9 cases vides. */
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
+    /**
+     * Instancie la matrice 3x3 et initialise ses 9 cases vides.
+     */
     public Grille()
     {
         this.grille = new Case[3][3];
         this.initGrille();
     }
 
-    /*--- Getters ---*/
-    /** @return Matrice 3x3 des cases composant le bloc */
+    /*-------------------------------*/
+    /*            Getters            */
+    /*-------------------------------*/
+
+    /**
+     * Retourne la matrice complète des cases composant le bloc.
+     *
+     * @return Tableau 3x3 de {@link Case}
+     */
     public Case[][] getGrille() { return this.grille; }
 
     /**
-     * Retourne la case située aux coordonnées locales spécifiées.
+     * Retourne la case située aux coordonnées locales spécifiées dans le bloc.
      *
      * @param lig Indice de ligne dans le bloc (0 à 2)
      * @param col Indice de colonne dans le bloc (0 à 2)
@@ -33,7 +49,10 @@ public class Grille
      */
     public Case getCase(int lig, int col) { return this.grille[lig][col]; }
 
-    /*--- Setters ---*/
+    /*-------------------------------*/
+    /*            Setters            */
+    /*-------------------------------*/
+
     /**
      * Inscrit un chiffre dans la case désignée du bloc.
      *
@@ -46,11 +65,16 @@ public class Grille
         this.grille[lig][col].setNombre(nbr);
     }
 
-    /*--- Méthodes utilitaires ---*/
-    /** Instancie chacune des 9 cases vides du bloc 3x3. */
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
+    /**
+     * Instancie chacune des 9 cases vides du bloc 3x3 avec ses coordonnées locales.
+     */
     public void initGrille()
     {
-        // Parcours des 3 lignes et 3 colonnes du bloc pour créer chaque objet Case
+        // Double boucle parcourant les 3 lignes et 3 colonnes pour créer chaque cellule
         for (int ligne = 0; ligne < this.grille.length; ligne++)
         {
             for (int colonne = 0; colonne < this.grille[ligne].length; colonne++)
@@ -68,7 +92,7 @@ public class Grille
      */
     public boolean estPresent(int nombre)
     {
-        // Recherche séquentielle dans les 9 cases du bloc
+        // Parcours séquentiel des 9 cases du bloc pour détecter un éventuel doublon
         for (int ligne = 0; ligne < this.grille.length; ligne++)
         {
             for (int colonne = 0; colonne < this.grille[ligne].length; colonne++)

@@ -15,19 +15,44 @@ import javax.swing.*;
  */
 public class PanelResultat extends JPanel implements ActionListener
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Référence vers le contrôleur de l'application */
     private Controleur ctrl;
+
+    /** Référence vers la fenêtre principale */
     private FrameJeu   frame;
+
+    /** Indice de ce panneau dans {@link FrameJeu} (3) */
     private int        indice;
+
+    /** Indique si la partie s'est terminée par une victoire ({@code true}) ou une défaite ({@code false}) */
     private boolean    estVictoire;
+
+    /** Bouton permettant de relancer une nouvelle grille de même difficulté */
     private JButton    btnRecommencer;
+
+    /** Bouton permettant de retourner à l'écran d'accueil */
     private JButton    btnAccueil;
+
+    /** Bouton permettant de fermer l'application */
     private JButton    btnQuitter;
+
+    /** Label affichant le visuel animé de victoire ou de défaite */
     private JLabel     lblResultat;
+
+    /** Label affichant le temps total et les validations restantes (ou le message d'échec) */
     private JLabel     lblStats;
+
+    /** Chaîne formatée indiquant le temps total écoulé durant la partie */
     private String     temps;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
      * Initialise l'écran de résultat selon l'issue de la partie.
      *
@@ -55,35 +80,43 @@ public class PanelResultat extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    /*--- Méthodes événementielles ---*/
+    /*-------------------------------*/
+    /*    Méthodes événementielles   */
+    /*-------------------------------*/
+
     /**
      * Gère les clics sur les boutons Recommencer, Retour à l'accueil et Quitter.
      *
-     * @param e Événement d'action déclenché
+     * @param e Événement d'action déclenché par le bouton cliqué
      */
     @Override
     public void actionPerformed(ActionEvent e)
     {
-        // Retour à l'accueil avec réinitialisation du métier
+        // Retour à l'écran d'accueil avec réinitialisation du modèle métier
         if (e.getSource() == this.btnAccueil)
         {
             this.ctrl.resetJeu();
             this.frame.setPnl(this.frame.getPnl(0));
         }
-        // Relance immédiatement une nouvelle grille de même difficulté
+        // Relance immédiatement une nouvelle grille avec la même difficulté
         else if (e.getSource() == this.btnRecommencer)
         {
             this.frame.restartJeu();
         }
-        // Fermeture de l'application
+        // Ferme l'application
         else if (e.getSource() == this.btnQuitter)
         {
             System.exit(0);
         }
     }
 
-    /*--- Méthodes utilitaires ---*/
-    /** Instancie le visuel de résultat, le label de statistiques et les 3 boutons d'action. */
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
+    /**
+     * Instancie le visuel de résultat, le label de statistiques et les 3 boutons d'action.
+     */
     private void creerComposants()
     {
         this.btnAccueil = new JButton("  Retourner à l'accueil");
@@ -109,7 +142,7 @@ public class PanelResultat extends JPanel implements ActionListener
         this.btnQuitter.setFocusPainted(false);
         this.btnQuitter.setPreferredSize(new Dimension(400, 60));
 
-        // Adapte le logo et le texte récapitulatif selon la victoire ou la défaite
+        // Adapte le visuel animé et le texte récapitulatif selon l'issue de la partie
         if (this.estVictoire)
         {
             this.lblResultat = new JLabel(new ImageIcon("./images/logos/victoire.gif"));
@@ -125,7 +158,9 @@ public class PanelResultat extends JPanel implements ActionListener
         this.lblStats.setFont(new Font("Sans-Serif", Font.BOLD, 24));
     }
 
-    /** Dispose verticalement les éléments centrés sur l'écran de fin. */
+    /**
+     * Dispose verticalement les éléments centrés sur l'écran de fin de partie.
+     */
     private void positionnerComposants()
     {
         GridBagConstraints gbc = new GridBagConstraints();
@@ -152,12 +187,15 @@ public class PanelResultat extends JPanel implements ActionListener
         gbc.insets = new Insets(0, 0, 0, 0);
         this.add(this.btnQuitter, gbc);
 
+        // Ressort vertical absorbant l'espace libre en bas de l'écran
         gbc.gridy   = 5;
         gbc.weighty = 1.0;
         this.add(Box.createVerticalGlue(), gbc);
     }
 
-    /** Attache les écouteurs de clic et de survol aux trois boutons. */
+    /**
+     * Attache les écouteurs de clic et d'effets de survol aux trois boutons.
+     */
     private void activerComposants()
     {
         JButton[] boutons = { this.btnRecommencer, this.btnAccueil, this.btnQuitter };

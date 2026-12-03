@@ -7,7 +7,8 @@ import javax.swing.*;
 import javax.swing.border.Border;
 
 /**
- * Écran permettant au joueur de sélectionner le niveau de difficulté avant le lancement d'une partie.
+ * Écran permettant au joueur de choisir le niveau de difficulté (Facile, Moyen ou Difficile)
+ * avant de démarrer une partie.
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
@@ -15,18 +16,41 @@ import javax.swing.border.Border;
  */
 public class PanelChoixDiff extends JPanel implements ActionListener
 {
-    /*--- Attributs ---*/
+    /*-------------------------------*/
+    /*           Attributs           */
+    /*-------------------------------*/
+
+    /** Référence vers le contrôleur pour initialiser le plateau */
     private Controleur ctrl;
+
+    /** Référence vers la fenêtre principale */
     private FrameJeu   frame;
+
+    /** Indice de ce panneau dans {@link FrameJeu} (1) */
     private int        indice;
+
+    /** Titre principal invitant le joueur à choisir une difficulté */
     private JLabel     lblTitre;
+
+    /** Conteneur alignant horizontalement les 3 cartes de difficulté */
     private JPanel     pnlDifficulte;
+
+    /** Carte de sélection du niveau Facile (5 indices, blocage préventif) */
     private JButton    btnFacile;
+
+    /** Carte de sélection du niveau Moyen (3 indices, blocage préventif) */
     private JButton    btnMoyen;
+
+    /** Carte de sélection du niveau Difficile (1 indice, saisie libre) */
     private JButton    btnDifficile;
+
+    /** Bouton permettant de revenir à l'écran d'accueil */
     private JButton    btnRetour;
 
-    /*--- Constructeur ---*/
+    /*-------------------------------*/
+    /*         Constructeur          */
+    /*-------------------------------*/
+
     /**
      * Initialise l'écran de sélection de difficulté.
      *
@@ -50,9 +74,12 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    /*--- Méthodes événementielles ---*/
+    /*-------------------------------*/
+    /*    Méthodes événementielles   */
+    /*-------------------------------*/
+
     /**
-     * Traite le retour à l'accueil ou l'initialisation du plateau selon la carte cliquée.
+     * Traite le retour à l'accueil ou l'initialisation d'une grille selon la carte cliquée.
      *
      * @param e Événement d'action déclenché
      */
@@ -66,12 +93,13 @@ public class PanelChoixDiff extends JPanel implements ActionListener
             return;
         }
 
-        // Correspondance entre le bouton cliqué et le code difficulté métier (0, 1 ou 2)
+        // Conversion du bouton cliqué en code de difficulté métier (0, 1 ou 2)
         int difficulte = -1;
         if      (e.getSource() == this.btnFacile)    difficulte = 0;
         else if (e.getSource() == this.btnMoyen)     difficulte = 1;
         else if (e.getSource() == this.btnDifficile) difficulte = 2;
 
+        // Initialise le modèle et bascule vers l'écran de jeu (indice + 1)
         if (difficulte != -1)
         {
             this.ctrl.initPlateau(difficulte);
@@ -80,8 +108,13 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         }
     }
 
-    /*--- Méthodes utilitaires ---*/
-    /** Instancie le titre, les trois cartes de difficulté et le bouton de retour. */
+    /*-------------------------------*/
+    /*      Méthodes utilitaires     */
+    /*-------------------------------*/
+
+    /**
+     * Instancie le titre, les trois cartes de difficulté et le bouton de retour.
+     */
     private void creerComposants()
     {
         this.lblTitre = new JLabel("Choisissez une difficulté :");
@@ -107,9 +140,9 @@ public class PanelChoixDiff extends JPanel implements ActionListener
      * Crée une carte de sélection de difficulté avec icône centrée au-dessus du libellé.
      *
      * @param libelle     Nom du niveau affiché
-     * @param cheminIcone Chemin vers l'icône d'étoiles
+     * @param cheminIcone Chemin vers l'icône d'étoiles associée
      * @param fond        Couleur de fond de la carte
-     * @return Bouton stylisé
+     * @return Carte de difficulté stylisée
      */
     private JButton creerBoutonDifficulte(String libelle, String cheminIcone, Color fond)
     {
@@ -126,7 +159,9 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         return btn;
     }
 
-    /** Positionne les éléments dans le panneau principal. */
+    /**
+     * Dispose verticalement les éléments dans le panneau principal.
+     */
     private void positionnerComposants()
     {
         this.pnlDifficulte.add(this.btnFacile);
@@ -154,7 +189,9 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         this.add(Box.createVerticalGlue(), gbc);
     }
 
-    /** Active les écouteurs de clic et d'effets de relief sur tous les boutons. */
+    /**
+     * Active les écouteurs de clic et d'effets de relief sur tous les boutons.
+     */
     private void activerComposants()
     {
         this.activerBoutonDifficulte(this.btnFacile,    ConstantesIHM.COULEUR_FOND_BOUTON_FACILE, ConstantesIHM.VERT_DIFFICULTE,   ConstantesIHM.OMBRE_FACILE);
@@ -173,9 +210,9 @@ public class PanelChoixDiff extends JPanel implements ActionListener
     /**
      * Configure l'ombre portée et le reflet lumineux au survol d'une carte de difficulté.
      *
-     * @param btn          Bouton de difficulté
-     * @param fondBase     Couleur au repos
-     * @param fondSurvol   Couleur au survol
+     * @param btn          Bouton de difficulté à configurer
+     * @param fondBase     Couleur de fond au repos
+     * @param fondSurvol   Couleur de fond au survol
      * @param couleurOmbre Couleur de l'ombre portée
      */
     private void activerBoutonDifficulte(JButton btn, Color fondBase, Color fondSurvol, Color couleurOmbre)
