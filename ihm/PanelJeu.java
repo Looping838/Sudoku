@@ -538,7 +538,10 @@ public class PanelJeu extends JPanel implements ActionListener
                 PanelJeu.this.colBlocSelect = -1;
                 PanelJeu.this.ligCaseSelect = -1;
                 PanelJeu.this.colCaseSelect = -1;
+                PanelJeu.this.btnActif = null;
+                PanelJeu.this.grpBtn.clearSelection();
                 PanelJeu.this.majPlateau();
+                PanelJeu.this.majBoutons();
             }
         };
         this.addMouseListener(clicDansLeVide);
@@ -551,7 +554,7 @@ public class PanelJeu extends JPanel implements ActionListener
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                btnAnnuler.doClick();
+                PanelJeu.this.btnAnnuler.doClick();
             }
         });
     }
@@ -1191,6 +1194,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.initBoutonIndice();
         this.initNbValidations();
         this.btnActif = null;
+        this.grpBtn.clearSelection();
         this.btnGomme.setEnabled(true);
 
         this.dessinerPlateau();
@@ -1233,6 +1237,8 @@ public class PanelJeu extends JPanel implements ActionListener
                     PanelJeu.this.colBlocSelect = -1;
                     PanelJeu.this.ligCaseSelect = -1;
                     PanelJeu.this.colCaseSelect = -1;
+                    PanelJeu.this.grpBtn.clearSelection();
+                    PanelJeu.this.btnActif = null;
                     PanelJeu.this.majBoutons();
                     PanelJeu.this.majPlateau();
                 }
@@ -1263,6 +1269,7 @@ public class PanelJeu extends JPanel implements ActionListener
                         PanelJeu.this.colCaseSelect = -1;
 
                         PanelJeu.this.majPlateau();
+                        PanelJeu.this.majBoutons();
                         return;
                     }
                 }
@@ -1300,9 +1307,9 @@ public class PanelJeu extends JPanel implements ActionListener
                     JLabel lblContenu = (JLabel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(0);
                     lblContenu.setForeground(Color.BLACK);
 
-                    PanelJeu.this.majBoutons();
                     PanelJeu.this.grpBtn.clearSelection();
                     PanelJeu.this.btnActif = null;
+                    PanelJeu.this.majBoutons();
 
                     PanelJeu.this.ligBlocSelect = -1;
                     PanelJeu.this.colBlocSelect = -1;
