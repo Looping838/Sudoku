@@ -99,4 +99,3 @@ Pour plus de détails sur l'architecture MVC, la génération de grille, la pile
   - `ihm.PanelResultat` : écran de fin de partie affichant la victoire ou la défaite, le temps écoulé et les validations restantes.
 
   - `ihm.ConstantesIHM` : centralise les couleurs, bordures et marges de l'interface graphique.
-````[cite: 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44]
