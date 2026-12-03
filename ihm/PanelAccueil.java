@@ -1,28 +1,36 @@
 package ihm;
 
 import controleur.Controleur;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
+/**
+ * Écran d'accueil de l'application Sudoku permettant de lancer une partie ou de quitter le jeu.
+ *
+ * @author Alexis COFFARD
+ * @author Timothé LARBI
+ * @version 1.0
+ */
 public class PanelAccueil extends JPanel implements ActionListener
 {
+    /*--- Attributs ---*/
     private Controleur ctrl;
     private FrameJeu   frame;
     private int        indice;
-
     private JButton    btnJouer;
     private JButton    btnQuitter;
+    private JLabel     lblTitre;
+    private JLabel     lblSousTitre;
 
-    private JLabel      lblTitre;
-    private JLabel      lblSousTitre;
-
+    /*--- Constructeur ---*/
+    /**
+     * Initialise et agence les composants de l'écran d'accueil.
+     *
+     * @param ctrl   Référence vers le contrôleur
+     * @param frame  Référence vers la fenêtre principale
+     * @param indice Indice du panneau dans {@link FrameJeu}
+     */
     public PanelAccueil(Controleur ctrl, FrameJeu frame, int indice)
     {
         this.setLayout(new GridBagLayout());
@@ -32,47 +40,38 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.frame  = frame;
         this.indice = indice;
 
-        /*-------------------------------*/
-        /*   Création des composants     */
-        /*-------------------------------*/
-
         this.creerComposants();
-
-        /*-------------------------------*/
-        /* Positionnement des composants */
-        /*-------------------------------*/
-        
         this.positionnerComposants();
-
-        /* ----------------------------- */
-        /* Activation des Composants     */
-        /* ----------------------------- */
-
         this.activerComposants();
 
         this.setVisible(true);
     }
 
+    /*--- Méthodes événementielles ---*/
+    /**
+     * Gère les clics sur les boutons Jouer et Quitter.
+     *
+     * @param e Événement d'action déclenché
+     */
     @Override
-    public void actionPerformed ( ActionEvent e )
-	{
+    public void actionPerformed(ActionEvent e)
+    {
+        // Navigation vers l'écran de choix de difficulté (indice + 1)
         if (e.getSource() == this.btnJouer)
         {
             this.frame.creerPanelChoixDiff();
             this.frame.setPnl(this.frame.getPnl(this.indice + 1));
         }
 
+        // Fermeture propre de l'application
         if (e.getSource() == this.btnQuitter)
         {
             System.exit(0);
         }
     }
 
-    /*-------------------------------*/
-    /*      Méthodes utilitaires     */
-    /*-------------------------------*/
-
-    // Méthode qui crée les composants de l'interface
+    /*--- Méthodes utilitaires ---*/
+    /** Instancie et stylise le logo, le sous-titre et les boutons de l'accueil. */
     private void creerComposants()
     {
         this.lblTitre = new JLabel(new ImageIcon("./images/logos/Sudoku.gif"));
@@ -81,115 +80,68 @@ public class PanelAccueil extends JPanel implements ActionListener
         this.lblSousTitre = new JLabel("- Le casse-tête numérique ultime -");
         this.lblSousTitre.setFont(new Font("Noto Serif Display Black", Font.PLAIN, 32));
 
-        this.btnJouer   = new JButton("  Jouer !");
-        this.btnJouer   .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
-        this.btnJouer   .setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
-        this.btnJouer   .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
-        this.btnJouer   .setFocusPainted(false);
-        this.btnJouer   .setPreferredSize(new Dimension(250, 60)); 
+        this.btnJouer = new JButton("  Jouer !");
+        this.btnJouer.setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
+        this.btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
+        this.btnJouer.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
+        this.btnJouer.setFocusPainted(false);
+        this.btnJouer.setPreferredSize(new Dimension(250, 60));
 
         this.btnQuitter = new JButton("  Quitter");
-        this.btnQuitter .setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
-        this.btnQuitter .setBackground(Color.WHITE);
-        this.btnQuitter .setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
-        this.btnQuitter .setFocusPainted(false);
-        this.btnQuitter .setPreferredSize(new Dimension(250, 60));
+        this.btnQuitter.setFont(new Font("Noto Serif Display Black", Font.PLAIN, 24));
+        this.btnQuitter.setBackground(Color.WHITE);
+        this.btnQuitter.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
+        this.btnQuitter.setFocusPainted(false);
+        this.btnQuitter.setPreferredSize(new Dimension(250, 60));
     }
 
-    // Méthode qui positionne les composants de l'interface
+    /** Dispose verticalement les éléments centrés à l'aide d'un {@link GridBagLayout}. */
     private void positionnerComposants()
     {
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0; // Tout sera empilé dans la même colonne
-        gbc.anchor = GridBagConstraints.CENTER; // Centré horizontalement
+        gbc.gridx  = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
 
-        // Le Titre
-        gbc.gridy = 0; // Tout en haut de notre grille
-        // Insets(Haut, Gauche, Bas, Droite) = grand espace sous le titre
+        gbc.gridy  = 0;
         gbc.insets = new Insets(130, 0, 50, 0);
         this.add(this.lblTitre, gbc);
 
         gbc.gridy  = 1;
         gbc.insets = new Insets(0, 0, 120, 0);
         this.add(this.lblSousTitre, gbc);
-        
-        // Le bouton Jouer
-        gbc.gridy = 2; // En dessous du titre
-        gbc.insets = new Insets(50, 0, 20, 0); // Petit espace de 20px sous ce bouton
+
+        gbc.gridy  = 2;
+        gbc.insets = new Insets(50, 0, 20, 0);
         this.add(this.btnJouer, gbc);
 
-        // Le bouton Quitter
-        gbc.gridy = 3; // Tout en bas
-        gbc.insets = new Insets(0, 0, 0, 0); // Pas d'espace en dessous
+        gbc.gridy  = 3;
+        gbc.insets = new Insets(0, 0, 0, 0);
         this.add(this.btnQuitter, gbc);
 
-        // 4. LE RESSORT INVISIBLE
-        gbc.gridy = 4; // On le place sur une 4ème ligne
-        gbc.weighty = 1.0; // Il aspire tout l'espace vertical restant
-        this.add(Box.createVerticalGlue(), gbc); // On ajoute un texte vide
+        // Ressort vertical absorbant l'espace restant en bas de l'écran
+        gbc.gridy   = 4;
+        gbc.weighty = 1.0;
+        this.add(Box.createVerticalGlue(), gbc);
     }
 
-    // Méthode qui active les composants de l'interface
+    /** Attache les écouteurs de clic et d'effets de survol aux boutons. */
     private void activerComposants()
     {
         this.btnJouer.addActionListener(this);
-        this.btnJouer.addMouseListener(new MouseAdapter() 
+        this.btnJouer.addMouseListener(new MouseAdapter()
         {
-            @Override
-            public void mouseEntered(MouseEvent e) 
-            {
-                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
-                btnJouer.setForeground(Color.BLACK);
-                btnJouer.setCursor(new Cursor(Cursor.HAND_CURSOR));// Pour que le texte reste lisible
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) 
-            {
-                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
-                btnJouer.setForeground(Color.BLACK);
-                btnJouer.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e) 
-            {
-                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
-                btnJouer.setForeground(Color.BLACK);
-                btnJouer.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            }
-
-            public void mouseReleased(MouseEvent e) 
-            {
-                btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
-                btnJouer.setForeground(Color.BLACK);
-                btnJouer.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            }
+            @Override public void mouseEntered(MouseEvent e)  { btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL); btnJouer.setCursor(new Cursor(Cursor.HAND_CURSOR)); }
+            @Override public void mouseExited(MouseEvent e)   { btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);   btnJouer.setCursor(new Cursor(Cursor.DEFAULT_CURSOR)); }
+            @Override public void mousePressed(MouseEvent e)  { btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL); }
+            @Override public void mouseReleased(MouseEvent e) { btnJouer.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO); }
         });
-        
+
         this.btnQuitter.addActionListener(this);
-        this.btnQuitter.addMouseListener(new MouseAdapter() 
+        this.btnQuitter.addMouseListener(new MouseAdapter()
         {
-            @Override
-            public void mouseEntered(MouseEvent e) 
-            {
-                btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
-                btnQuitter.setForeground(Color.BLACK); // Pour que le texte reste lisible
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) 
-            {
-                btnQuitter.setBackground(Color.WHITE);
-                btnQuitter.setForeground(Color.BLACK);
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e) 
-            {
-                btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
-                btnQuitter.setForeground(Color.BLACK);
-            }
+            @Override public void mouseEntered(MouseEvent e) { btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL); btnQuitter.setCursor(new Cursor(Cursor.HAND_CURSOR)); }
+            @Override public void mouseExited(MouseEvent e)  { btnQuitter.setBackground(Color.WHITE);                     btnQuitter.setCursor(new Cursor(Cursor.DEFAULT_CURSOR)); }
+            @Override public void mousePressed(MouseEvent e) { btnQuitter.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL); }
         });
     }
 }

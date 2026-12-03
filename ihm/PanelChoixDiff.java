@@ -1,76 +1,37 @@
 package ihm;
 
 import controleur.Controleur;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
 import javax.swing.border.Border;
 
 /**
- * Panneau permettant au joueur de choisir le niveau de difficulté avant de démarrer une partie.
+ * Écran permettant au joueur de sélectionner le niveau de difficulté avant le lancement d'une partie.
  *
  * @author Alexis COFFARD
  * @author Timothé LARBI
- * @version 2.0
+ * @version 1.0
  */
 public class PanelChoixDiff extends JPanel implements ActionListener
 {
-    /*-------------------------------*/
-    /*           Attributs           */
-    /*-------------------------------*/
-
-    /** Réf. vers le contrôleur pour initialiser la partie */
+    /*--- Attributs ---*/
     private Controleur ctrl;
-
-    /** Réf. vers la fenêtre principale */
     private FrameJeu   frame;
-
-    /** Position du panneau dans tabPanel de FrameJeu */
     private int        indice;
-
-    /** Titre invitant à choisir une difficulté */
     private JLabel     lblTitre;
-
-    /** Conteneur alignant horizontalement les 3 cartes de difficulté */
     private JPanel     pnlDifficulte;
-
-    /** Carte de sélection du mode Facile (2 indices) */
     private JButton    btnFacile;
-
-    /** Carte de sélection du mode Moyen (1 indice) */
     private JButton    btnMoyen;
-
-    /** Carte de sélection du mode Difficile (0 indice) */
     private JButton    btnDifficile;
-
-    /** Bouton de retour vers l'écran d'accueil */
     private JButton    btnRetour;
 
-    /*-------------------------------*/
-    /*         Constructeur          */
-    /*-------------------------------*/
-
+    /*--- Constructeur ---*/
     /**
-     * Constructeur qui initialise le panneau de choix de difficulté.
+     * Initialise l'écran de sélection de difficulté.
      *
-     * @param ctrl Référence vers le contrôleur de l'application
-     * @param frame Référence vers la fenêtre principale
+     * @param ctrl   Référence vers le contrôleur
+     * @param frame  Référence vers la fenêtre principale
      * @param indice Indice du panneau dans {@link FrameJeu}
      */
     public PanelChoixDiff(Controleur ctrl, FrameJeu frame, int indice)
@@ -89,32 +50,28 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    /*-------------------------------*/
-    /*    Méthodes événementielles   */
-    /*-------------------------------*/
-
+    /*--- Méthodes événementielles ---*/
     /**
-     * Méthode événementielle qui traite le retour à l'accueil ou le lancement d'une partie.
+     * Traite le retour à l'accueil ou l'initialisation du plateau selon la carte cliquée.
      *
-     * @param e Événement d'action déclenché par le bouton cliqué
+     * @param e Événement d'action déclenché
      */
     @Override
     public void actionPerformed(ActionEvent e)
     {
-        // Retourne au panneau d'accueil précédent
+        // Retour direct à l'écran d'accueil (indice - 1)
         if (e.getSource() == this.btnRetour)
         {
             this.frame.setPnl(this.frame.getPnl(this.indice - 1));
             return;
         }
 
-        // Détermine le niveau de difficulté selon la carte cliquée
+        // Correspondance entre le bouton cliqué et le code difficulté métier (0, 1 ou 2)
         int difficulte = -1;
         if      (e.getSource() == this.btnFacile)    difficulte = 0;
         else if (e.getSource() == this.btnMoyen)     difficulte = 1;
         else if (e.getSource() == this.btnDifficile) difficulte = 2;
 
-        // Génère le plateau et bascule vers l'écran de jeu si une difficulté valide est choisie
         if (difficulte != -1)
         {
             this.ctrl.initPlateau(difficulte);
@@ -123,13 +80,8 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         }
     }
 
-    /*-------------------------------*/
-    /*      Méthodes utilitaires     */
-    /*-------------------------------*/
-
-    /**
-     * Méthode utilitaire qui instancie le titre, les trois boutons de difficulté et le bouton retour.
-     */
+    /*--- Méthodes utilitaires ---*/
+    /** Instancie le titre, les trois cartes de difficulté et le bouton de retour. */
     private void creerComposants()
     {
         this.lblTitre = new JLabel("Choisissez une difficulté :");
@@ -152,12 +104,12 @@ public class PanelChoixDiff extends JPanel implements ActionListener
     }
 
     /**
-     * Méthode utilitaire qui crée et met en forme un bouton de sélection de difficulté.
+     * Crée une carte de sélection de difficulté avec icône centrée au-dessus du libellé.
      *
-     * @param libelle Nom du niveau de difficulté
-     * @param cheminIcone Chemin vers l'icône d'étoiles associée
-     * @param fond Couleur de fond de la carte
-     * @return Carte de difficulté stylisée
+     * @param libelle     Nom du niveau affiché
+     * @param cheminIcone Chemin vers l'icône d'étoiles
+     * @param fond        Couleur de fond de la carte
+     * @return Bouton stylisé
      */
     private JButton creerBoutonDifficulte(String libelle, String cheminIcone, Color fond)
     {
@@ -174,9 +126,7 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         return btn;
     }
 
-    /**
-     * Méthode utilitaire qui dispose les boutons de difficulté et le bouton retour dans le panneau.
-     */
+    /** Positionne les éléments dans le panneau principal. */
     private void positionnerComposants()
     {
         this.pnlDifficulte.add(this.btnFacile);
@@ -204,9 +154,7 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         this.add(Box.createVerticalGlue(), gbc);
     }
 
-    /**
-     * Méthode utilitaire qui active les écouteurs sur les boutons de difficulté et de retour.
-     */
+    /** Active les écouteurs de clic et d'effets de relief sur tous les boutons. */
     private void activerComposants()
     {
         this.activerBoutonDifficulte(this.btnFacile,    ConstantesIHM.COULEUR_FOND_BOUTON_FACILE, ConstantesIHM.VERT_DIFFICULTE,   ConstantesIHM.OMBRE_FACILE);
@@ -216,38 +164,19 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         this.btnRetour.addActionListener(this);
         this.btnRetour.addMouseListener(new MouseAdapter()
         {
-            // Méthode événementielle qui grise légèrement le bouton Retour au survol
-            @Override
-            public void mouseEntered(MouseEvent e)
-            {
-                btnRetour.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
-                btnRetour.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            }
-
-            // Méthode événementielle qui rétablit le fond blanc du bouton Retour
-            @Override
-            public void mouseExited(MouseEvent e)
-            {
-                btnRetour.setBackground(Color.WHITE);
-                btnRetour.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            }
-
-            // Méthode événementielle qui rétablit le fond blanc lors du clic
-            @Override
-            public void mousePressed(MouseEvent e)
-            {
-                btnRetour.setBackground(Color.WHITE);
-            }
+            @Override public void mouseEntered(MouseEvent e) { btnRetour.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL); btnRetour.setCursor(new Cursor(Cursor.HAND_CURSOR)); }
+            @Override public void mouseExited(MouseEvent e)  { btnRetour.setBackground(Color.WHITE);                     btnRetour.setCursor(new Cursor(Cursor.DEFAULT_CURSOR)); }
+            @Override public void mousePressed(MouseEvent e) { btnRetour.setBackground(Color.WHITE); }
         });
     }
 
     /**
-     * Méthode utilitaire qui configure les bordures 3D et le survol d'un bouton de difficulté.
+     * Configure l'ombre portée et le reflet lumineux au survol d'une carte de difficulté.
      *
-     * @param btn Bouton de difficulté à configurer
-     * @param fondBase Couleur au repos
-     * @param fondSurvol Couleur au survol
-     * @param couleurOmbre Couleur de la bordure d'ombre portée
+     * @param btn          Bouton de difficulté
+     * @param fondBase     Couleur au repos
+     * @param fondSurvol   Couleur au survol
+     * @param couleurOmbre Couleur de l'ombre portée
      */
     private void activerBoutonDifficulte(JButton btn, Color fondBase, Color fondSurvol, Color couleurOmbre)
     {
@@ -260,23 +189,8 @@ public class PanelChoixDiff extends JPanel implements ActionListener
         btn.addActionListener(this);
         btn.addMouseListener(new MouseAdapter()
         {
-            // Méthode événementielle qui intensifie la couleur et ajoute un reflet lumineux au survol
-            @Override
-            public void mouseEntered(MouseEvent e)
-            {
-                btn.setBackground(fondSurvol);
-                btn.setBorder(bordureSurvol);
-                btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            }
-
-            // Méthode événementielle qui restaure l'apparence normale de la carte
-            @Override
-            public void mouseExited(MouseEvent e)
-            {
-                btn.setBackground(fondBase);
-                btn.setBorder(bordureNormale);
-                btn.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            }
+            @Override public void mouseEntered(MouseEvent e) { btn.setBackground(fondSurvol); btn.setBorder(bordureSurvol);  btn.setCursor(new Cursor(Cursor.HAND_CURSOR)); }
+            @Override public void mouseExited(MouseEvent e)  { btn.setBackground(fondBase);   btn.setBorder(bordureNormale); btn.setCursor(new Cursor(Cursor.DEFAULT_CURSOR)); }
         });
     }
 }

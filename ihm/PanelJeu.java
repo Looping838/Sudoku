@@ -1,88 +1,84 @@
 package ihm;
 
 import controleur.Controleur;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.Window;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
-import java.awt.datatransfer.Transferable;
+import java.awt.*;
+import java.awt.datatransfer.*;
 import java.awt.event.*;
 import java.util.Collections;
 import javax.swing.*;
 import javax.swing.border.Border;
 
+/**
+ * Panneau principal de jeu affichant la grille 9x9 de Sudoku, le pavé numérique,
+ * les outils (gomme, indice, brouillon), le menu d'aide et les contrôles de partie.
+ *
+ * @author Alexis COFFARD
+ * @author Timothé LARBI
+ * @version 1.0
+ */
 public class PanelJeu extends JPanel implements ActionListener
 {
-    /** Nombre maximal d'essais de validation autorisés par partie */
+    /*--- Constantes ---*/
     private static final int NB_VALIDATIONS_MAX = 3;
 
-    private JPanel[][][][]   tabPnlCases;
+    /*--- Attributs ---*/
+    private Controleur     ctrl;
+    private FrameJeu       frame;
+    private int            indice;
+    private Dimension      tailleEcran;
+    private int            taillePlateau;
+    private int            tailleBoutonPave;
+    private int            tailleBoutonOutil;
 
-    private Controleur       ctrl;
-    private FrameJeu         frame;
-    private int              indice;
+    private JPanel[][][][] tabPnlCases;
+    private Border[][][][] tabBorduresNormales;
+    private Border[][][][] tabBorduresSelection;
 
-    private Dimension        tailleEcran;
-    private int              taillePlateau;
-    private int              tailleBoutonPave;
-    private int              tailleBoutonOutil;
+    private int            ligCaseSelect;
+    private int            colCaseSelect;
+    private int            ligBlocSelect;
+    private int            colBlocSelect;
 
-    private int              ligCaseSelect;
-    private int              colCaseSelect;
-    private int              ligBlocSelect;
-    private int              colBlocSelect;
+    private JPanel         pnlHaut;
+    private JPanel         pnlCentre;
+    private JPanel         pnlBas;
+    private JPanel         pnlBandeau;
+    private JPanel         pnlPlateau;
+    private JPanel         pnlNbres;
+    private JPanel         pnlBoutons;
+    private JPanel         pnlOutils;
+    private JPanel         pnlColonneDroite;
+    private JSeparator     separateurBas;
 
-    private JPanel           pnlHaut;
-    private JPanel           pnlCentre;
-    private JPanel           pnlBas;
+    private JLabel         lblValidation;
+    private JLabel         lblNbValidations;
+    private JButton        btnValide;
+    private JButton        btnReset;
+    private JButton        btnRestart;
+    private JButton        btnAccueil;
+    private JButton        btnAnnuler;
+    private JButton        btnGomme;
+    private JButton        btnIndice;
+    private JButton        btnBrouillon;
 
-    private JPanel           pnlBandeau;
-    private JPanel           pnlPlateau;
-    private JPanel           pnlNbres;
-    private JPanel           pnlBoutons;
-    private JPanel           pnlOutils;
-    private JPanel           pnlColonneDroite;
+    private ButtonGroup    grpBtn;
+    private JToggleButton  btnActif;
+    private JMenuBar       barreMenu;
 
-    private JSeparator       separateurBas;
+    private boolean        modeValidation = false;
+    private boolean        modeBrouillon  = false;
+    private int            nbIndicesRestants;
+    private int            nbValidationsRestantes;
+    private long           tempsDebut;
 
-    private JLabel           lblValidation;
-    private JLabel           lblNbValidations;
-
-    private JButton          btnValide;
-    private JButton          btnReset;
-    private JButton          btnRestart;
-    private JButton          btnAccueil;
-    private JButton          btnAnnuler;
-    private JButton          btnGomme;
-    private JButton          btnIndice;
-    private JButton          btnBrouillon;
-
-    private ButtonGroup      grpBtn;
-    private JToggleButton    btnActif;
-
-    private JMenuBar         barreMenu;
-
-    private Border[][][][]   tabBorduresNormales;
-    private Border[][][][]   tabBorduresSelection;
-
-    private boolean          modeValidation = false;
-    private boolean          modeBrouillon  = false;
-
-    private int              nbIndicesRestants;
-    private int              nbValidationsRestantes;
-
-    private long             tempsDebut;
-
+    /*--- Constructeur ---*/
+    /**
+     * Construit l'interface complète d'une partie de Sudoku en cours.
+     *
+     * @param ctrl   Référence vers le contrôleur
+     * @param frame  Référence vers la fenêtre principale
+     * @param indice Indice du panneau dans {@link FrameJeu}
+     */
     public PanelJeu(Controleur ctrl, FrameJeu frame, int indice)
     {
         UIManager.put("ToggleButton.select", ConstantesIHM.COULEUR_SELECTION);
@@ -102,29 +98,40 @@ public class PanelJeu extends JPanel implements ActionListener
         this.setVisible(true);
     }
 
-    public int getNbValidationsRestantes()
-    {
-        return this.nbValidationsRestantes;
-    }
+    /*--- Getters ---*/
+    /** @return Nombre d'essais de validation encore disponibles (0 à 3) */
+    public int getNbValidationsRestantes() { return this.nbValidationsRestantes; }
 
+    /** @return Temps écoulé depuis le début de la partie formaté en {@code mm:ss} */
     public String getTempsEcoule()
     {
         long tempsTotalSecondes = (System.currentTimeMillis() - this.tempsDebut) / 1000;
         return String.format("Temps total : %02d:%02d ", tempsTotalSecondes / 60, tempsTotalSecondes % 60);
     }
 
+    /*--- Méthodes événementielles ---*/
+    /**
+     * Traite les clics sur le pavé numérique, les outils (gomme, indice, brouillon)
+     * et les boutons de gestion de partie.
+     *
+     * @param e Événement d'action déclenché
+     */
     @Override
     public void actionPerformed(ActionEvent e)
     {
+        // 1. Sélection ou désélection d'un chiffre du pavé numérique (1 à 9)
         if (e.getSource() instanceof JToggleButton btnClique)
         {
             int valCliquee = Integer.parseInt(btnClique.getActionCommand());
+
+            // Empêche de sélectionner un chiffre déjà posé 9 fois sur le plateau
             if (this.ctrl.estComplet(valCliquee))
             {
                 this.grpBtn.clearSelection();
                 return;
             }
 
+            // Re-cliquer sur le bouton déjà actif le désélectionne
             if (this.btnActif == btnClique)
             {
                 this.grpBtn.clearSelection();
@@ -135,6 +142,7 @@ public class PanelJeu extends JPanel implements ActionListener
                 this.btnActif = btnClique;
             }
 
+            // Mise à jour visuelle (bleu actif / blanc inactif) des boutons non complets
             if (this.grpBtn != null)
             {
                 for (AbstractButton btn : Collections.list(this.grpBtn.getElements()))
@@ -154,20 +162,21 @@ public class PanelJeu extends JPanel implements ActionListener
             this.majPlateau();
         }
 
+        // 2. Outil Gomme : efface la case actuellement sélectionnée si elle est modifiable
         if (e.getSource() == this.btnGomme)
         {
             if (this.ligBlocSelect != -1 && this.colBlocSelect != -1 && this.ligCaseSelect != -1 && this.colCaseSelect != -1)
             {
-                JLabel lblContenu = (JLabel) tabPnlCases[this.ligBlocSelect][this.colBlocSelect][this.ligCaseSelect][this.colCaseSelect].getComponent(0);
+                JLabel lblContenu    = (JLabel) this.tabPnlCases[this.ligBlocSelect][this.colBlocSelect][this.ligCaseSelect][this.colCaseSelect].getComponent(0);
                 String chiffreEfface = lblContenu.getText();
 
                 if (this.ctrl.estCaseModifiable(this.ligBlocSelect, this.colBlocSelect, this.ligCaseSelect, this.colCaseSelect))
                 {
                     this.ctrl.effacerChiffre(this.ligBlocSelect, this.colBlocSelect, this.ligCaseSelect, this.colCaseSelect);
-
                     lblContenu.setText("");
                     lblContenu.setForeground(null);
 
+                    // Réactive la couleur blanche du bouton du pavé si le chiffre n'est plus complet
                     if (!chiffreEfface.equals("") && !chiffreEfface.equals("0") && this.grpBtn != null)
                     {
                         for (AbstractButton btn : Collections.list(this.grpBtn.getElements()))
@@ -182,15 +191,16 @@ public class PanelJeu extends JPanel implements ActionListener
                 }
 
                 this.modeValidation = false;
-                this.ligBlocSelect = -1;
-                this.colBlocSelect = -1;
-                this.ligCaseSelect = -1;
-                this.colCaseSelect = -1;
+                this.ligBlocSelect  = -1;
+                this.colBlocSelect  = -1;
+                this.ligCaseSelect  = -1;
+                this.colCaseSelect  = -1;
                 this.majBoutons();
                 this.majPlateau();
             }
         }
 
+        // 3. Outil Indice : décrémente le quota et verrouille une case juste au hasard
         if (e.getSource() == this.btnIndice)
         {
             if (this.nbIndicesRestants > 0)
@@ -209,17 +219,18 @@ public class PanelJeu extends JPanel implements ActionListener
 
                 this.ctrl.donnerIndice();
 
-                this.ligCaseSelect = -1;
-                this.colCaseSelect = -1;
-                this.ligBlocSelect = -1;
-                this.colBlocSelect = -1;
-
+                this.ligCaseSelect  = -1;
+                this.colCaseSelect  = -1;
+                this.ligBlocSelect  = -1;
+                this.colBlocSelect  = -1;
                 this.modeValidation = false;
+
                 this.majPlateau();
                 this.majBoutons();
             }
         }
 
+        // 4. Mode Brouillon : bascule entre la saisie normale et l'annotation de candidats
         if (e.getSource() == this.btnBrouillon)
         {
             this.modeBrouillon = !this.modeBrouillon;
@@ -228,25 +239,18 @@ public class PanelJeu extends JPanel implements ActionListener
             this.ligCaseSelect = -1;
             this.colCaseSelect = -1;
 
-            if (this.modeBrouillon)
-            {
-                this.btnBrouillon.setBackground(ConstantesIHM.COULEUR_BROUILLON_ACTIVE);
-            }
-            else
-            {
-                this.btnBrouillon.setBackground(Color.WHITE);
-            }
-
+            this.btnBrouillon.setBackground(this.modeBrouillon ? ConstantesIHM.COULEUR_BROUILLON_ACTIVE : Color.WHITE);
             this.majPlateau();
         }
 
+        // 5. Bouton Valider : active la coloration vert/rouge et vérifie la victoire ou la défaite
         if (e.getSource() == this.btnValide)
         {
             this.modeValidation = true;
-            this.ligBlocSelect = -1;
-            this.colBlocSelect = -1;
-            this.ligCaseSelect = -1;
-            this.colCaseSelect = -1;
+            this.ligBlocSelect  = -1;
+            this.colBlocSelect  = -1;
+            this.ligCaseSelect  = -1;
+            this.colCaseSelect  = -1;
             this.majPlateau();
 
             if (!this.ctrl.estGagne())
@@ -254,6 +258,7 @@ public class PanelJeu extends JPanel implements ActionListener
                 this.nbValidationsRestantes--;
                 this.majAffichageValidation();
 
+                // Plus aucune tentative restante : bascule vers l'écran de défaite
                 if (this.nbValidationsRestantes <= 0)
                 {
                     this.cacherMenuBar(false);
@@ -264,6 +269,7 @@ public class PanelJeu extends JPanel implements ActionListener
             }
             else
             {
+                // Grille résolue : verrouille les contrôles et affiche l'écran de victoire
                 this.btnGomme.setEnabled(false);
                 for (AbstractButton btn : Collections.list(this.grpBtn.getElements()))
                     btn.setEnabled(false);
@@ -273,15 +279,9 @@ public class PanelJeu extends JPanel implements ActionListener
             }
         }
 
-        if (e.getSource() == this.btnReset)
-        {
-            this.reset();
-        }
-
-        if (e.getSource() == this.btnRestart)
-        {
-            this.restart();
-        }
+        // 6. Contrôles de partie : Réinitialiser, Recommencer, Annuler, Accueil
+        if (e.getSource() == this.btnReset)   this.reset();
+        if (e.getSource() == this.btnRestart) this.restart();
 
         if (e.getSource() == this.btnAnnuler)
         {
@@ -297,26 +297,30 @@ public class PanelJeu extends JPanel implements ActionListener
         }
     }
 
-    /*-------------------------------*/
-    /*      Méthodes utilitaires     */
-    /*-------------------------------*/
-
+    /*--- Méthodes utilitaires ---*/
+    /**
+     * Affiche ou masque la barre de menu supérieure.
+     *
+     * @param estVisible {@code true} pour afficher, {@code false} pour masquer
+     */
     public void cacherMenuBar(boolean estVisible)
     {
         this.barreMenu.setVisible(estVisible);
     }
 
+    /** Instancie et dimensionne l'ensemble des panneaux, boutons et labels du jeu. */
     private void creerComposants()
     {
         this.tailleEcran       = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
-        this.taillePlateau     = (int) (tailleEcran.height * 0.55);
-        this.tailleBoutonPave  = (int) (taillePlateau * 0.15);
+        this.taillePlateau     = (int) (this.tailleEcran.height * 0.55);
+        this.tailleBoutonPave  = (int) (this.taillePlateau * 0.15);
         this.tailleBoutonOutil = (this.tailleBoutonPave * 3) + 20;
 
         this.tabPnlCases       = new JPanel[3][3][3][3];
-
-        this.ligCaseSelect     = -1; this.colCaseSelect = -1;
-        this.ligBlocSelect     = -1; this.colBlocSelect = -1;
+        this.ligCaseSelect     = -1;
+        this.colCaseSelect     = -1;
+        this.ligBlocSelect     = -1;
+        this.colBlocSelect     = -1;
         this.tempsDebut        = System.currentTimeMillis();
 
         this.pnlHaut           = new JPanel(new BorderLayout());
@@ -367,7 +371,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnValide.setBackground(ConstantesIHM.COULEUR_VERT_VALIDE);
         this.btnValide.setForeground(Color.WHITE);
         this.btnValide.setFont(new Font("Sans-Serif", Font.PLAIN, 18));
-        this.btnValide.setPreferredSize(new Dimension(tailleEcran.width / 6, 50));
+        this.btnValide.setPreferredSize(new Dimension(this.tailleEcran.width / 6, 50));
         this.btnValide.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/valide.png", 30, 30)));
         this.btnValide.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnValide.setFocusPainted(false);
@@ -375,7 +379,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnReset          = new JButton("  Réinitialiser le plateau");
         this.btnReset.setBackground(Color.WHITE);
         this.btnReset.setFont(new Font("Sans-Serif", Font.PLAIN, 18));
-        this.btnReset.setPreferredSize(new Dimension(tailleEcran.width / 6, 50));
+        this.btnReset.setPreferredSize(new Dimension(this.tailleEcran.width / 6, 50));
         this.btnReset.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/reset.png", 30, 25)));
         this.btnReset.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnReset.setFocusPainted(false);
@@ -383,7 +387,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnRestart        = new JButton("  Recommencer une partie");
         this.btnRestart.setBackground(Color.WHITE);
         this.btnRestart.setFont(new Font("Sans-Serif", Font.PLAIN, 18));
-        this.btnRestart.setPreferredSize(new Dimension(tailleEcran.width / 6, 50));
+        this.btnRestart.setPreferredSize(new Dimension(this.tailleEcran.width / 6, 50));
         this.btnRestart.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/restart.png", 35, 35)));
         this.btnRestart.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnRestart.setFocusPainted(false);
@@ -391,7 +395,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnAnnuler        = new JButton("  Annuler");
         this.btnAnnuler.setBackground(Color.WHITE);
         this.btnAnnuler.setFont(new Font("Sans-Serif", Font.PLAIN, 18));
-        this.btnAnnuler.setPreferredSize(new Dimension(tailleEcran.width / 6, 50));
+        this.btnAnnuler.setPreferredSize(new Dimension(this.tailleEcran.width / 6, 50));
         this.btnAnnuler.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/annuler.png", 30, 25)));
         this.btnAnnuler.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnAnnuler.setFocusPainted(false);
@@ -400,7 +404,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnAccueil        = new JButton("  Retourner à l'accueil");
         this.btnAccueil.setBackground(Color.WHITE);
         this.btnAccueil.setFont(new Font("Sans-Serif", Font.PLAIN, 18));
-        this.btnAccueil.setPreferredSize(new Dimension(tailleEcran.width / 6, 50));
+        this.btnAccueil.setPreferredSize(new Dimension(this.tailleEcran.width / 6, 50));
         this.btnAccueil.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/accueil.png", 30, 25)));
         this.btnAccueil.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnAccueil.setFocusPainted(false);
@@ -421,7 +425,6 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnIndice.setIcon(new ImageIcon(this.frame.creerImages("./images/icones/indice.png", 40, 35)));
         this.btnIndice.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         this.btnIndice.setFocusPainted(false);
-
         this.initBoutonIndice();
 
         this.btnBrouillon      = new JButton("  Mode Brouillon");
@@ -433,6 +436,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnBrouillon.setFocusPainted(false);
     }
 
+    /** Assemble les sous-panneaux dans la structure {@link BorderLayout} principale. */
     private void positionnerComposants()
     {
         this.creerMenuBar();
@@ -443,55 +447,57 @@ public class PanelJeu extends JPanel implements ActionListener
         this.pnlBoutons.add(this.btnAnnuler);
         this.pnlBoutons.add(this.btnAccueil);
 
-        this.pnlBandeau.add(lblValidation);
-        this.pnlBandeau.add(lblNbValidations);
-
-        this.pnlHaut.add(pnlBandeau, BorderLayout.CENTER);
+        this.pnlBandeau.add(this.lblValidation);
+        this.pnlBandeau.add(this.lblNbValidations);
+        this.pnlHaut.add(this.pnlBandeau, BorderLayout.CENTER);
 
         GridBagConstraints gbcOutils = new GridBagConstraints();
-        gbcOutils.fill = GridBagConstraints.BOTH;
+        gbcOutils.fill      = GridBagConstraints.BOTH;
+        gbcOutils.gridx     = 0;
+        gbcOutils.gridy     = 0;
+        gbcOutils.gridwidth = 1;
+        gbcOutils.insets    = new Insets(15, 0, 0, 5);
+        this.pnlOutils.add(this.btnGomme, gbcOutils);
 
-        gbcOutils.gridx = 0; gbcOutils.gridy = 0; gbcOutils.gridwidth = 1;
-        gbcOutils.insets = new Insets(15, 0, 0, 5);
-        pnlOutils.add(this.btnGomme, gbcOutils);
-
-        gbcOutils.gridx = 1; gbcOutils.gridy = 0;
+        gbcOutils.gridx  = 1;
         gbcOutils.insets = new Insets(15, 5, 0, 0);
-        pnlOutils.add(this.btnIndice, gbcOutils);
+        this.pnlOutils.add(this.btnIndice, gbcOutils);
 
-        gbcOutils.gridx = 0; gbcOutils.gridy = 1; gbcOutils.gridwidth = 2;
-        gbcOutils.insets = new Insets(10, 0, 0, 0);
-        pnlOutils.add(this.btnBrouillon, gbcOutils);
+        gbcOutils.gridx     = 0;
+        gbcOutils.gridy     = 1;
+        gbcOutils.gridwidth = 2;
+        gbcOutils.insets    = new Insets(10, 0, 0, 0);
+        this.pnlOutils.add(this.btnBrouillon, gbcOutils);
 
         GridBagConstraints gbcDroite = new GridBagConstraints();
         gbcDroite.gridx = 0;
         gbcDroite.gridy = 0;
         this.pnlColonneDroite.add(this.pnlNbres, gbcDroite);
-        gbcDroite.gridy = 1;
+
+        gbcDroite.gridy  = 1;
         gbcDroite.insets = new Insets(38, 0, 0, 0);
         this.pnlColonneDroite.add(this.pnlOutils, gbcDroite);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.anchor = GridBagConstraints.NORTH;
-        gbc.gridx = 0; gbc.gridy = 0;
+        gbc.gridx  = 0;
+        gbc.gridy  = 0;
         gbc.insets = new Insets(0, 0, 0, 100);
         this.pnlCentre.add(this.pnlPlateau, gbc);
 
-        gbc.gridx = 1; gbc.gridy = 0;
+        gbc.gridx  = 1;
         gbc.insets = new Insets(0, 0, 0, 0);
         this.pnlCentre.add(this.pnlColonneDroite, gbc);
 
-        pnlBas.add(separateurBas, BorderLayout.NORTH);
-        pnlBas.add(pnlBoutons, BorderLayout.CENTER);
+        this.pnlBas.add(this.separateurBas, BorderLayout.NORTH);
+        this.pnlBas.add(this.pnlBoutons, BorderLayout.CENTER);
 
-        this.add(pnlHaut, BorderLayout.NORTH);
+        this.add(this.pnlHaut, BorderLayout.NORTH);
         this.add(this.pnlCentre, BorderLayout.CENTER);
-        this.add(pnlBas, BorderLayout.SOUTH);
+        this.add(this.pnlBas, BorderLayout.SOUTH);
     }
 
-    /**
-     * Méthode utilitaire qui attache les écouteurs d'événements et le raccourci clavier Ctrl+Z.
-     */
+    /** Attache les écouteurs sur les boutons, le fond vide (désélection) et le raccourci {@code Ctrl + Z}. */
     private void activerComposants()
     {
         this.configurerSurvolBouton(this.btnGomme,   Color.WHITE, ConstantesIHM.COULEUR_GRIS_SURVOL, Color.BLACK);
@@ -505,62 +511,47 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnBrouillon.addActionListener(this);
         this.btnBrouillon.addMouseListener(new MouseAdapter()
         {
-            @Override
-            public void mouseEntered(MouseEvent e)
-            {
-                btnBrouillon.setCursor(new Cursor(Cursor.HAND_CURSOR));
-                if (!PanelJeu.this.modeBrouillon)
-                    btnBrouillon.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e)
-            {
-                btnBrouillon.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-                btnBrouillon.setBackground(PanelJeu.this.modeBrouillon ? ConstantesIHM.COULEUR_BROUILLON_ACTIVE : Color.WHITE);
-            }
-
-            @Override
-            public void mousePressed(MouseEvent e)
-            {
-                btnBrouillon.setBackground(Color.WHITE);
-                btnBrouillon.setForeground(Color.BLACK);
-            }
+            @Override public void mouseEntered(MouseEvent e) { btnBrouillon.setCursor(new Cursor(Cursor.HAND_CURSOR)); if (!modeBrouillon) btnBrouillon.setBackground(ConstantesIHM.COULEUR_GRIS_SURVOL); }
+            @Override public void mouseExited(MouseEvent e)  { btnBrouillon.setCursor(new Cursor(Cursor.DEFAULT_CURSOR)); btnBrouillon.setBackground(modeBrouillon ? ConstantesIHM.COULEUR_BROUILLON_ACTIVE : Color.WHITE); }
+            @Override public void mousePressed(MouseEvent e) { btnBrouillon.setBackground(Color.WHITE); btnBrouillon.setForeground(Color.BLACK); }
         });
 
-        // Désélectionne la case active lors d'un clic en dehors de la grille
+        // Cliquer en dehors du plateau ou du pavé annule la sélection en cours
         MouseAdapter clicDansLeVide = new MouseAdapter()
         {
             @Override
             public void mousePressed(MouseEvent e)
             {
-                PanelJeu.this.ligBlocSelect = -1;
-                PanelJeu.this.colBlocSelect = -1;
-                PanelJeu.this.ligCaseSelect = -1;
-                PanelJeu.this.colCaseSelect = -1;
-                PanelJeu.this.btnActif = null;
-                PanelJeu.this.grpBtn.clearSelection();
-                PanelJeu.this.majPlateau();
-                PanelJeu.this.majBoutons();
+                ligBlocSelect = -1; colBlocSelect = -1;
+                ligCaseSelect = -1; colCaseSelect = -1;
+                btnActif      = null;
+                grpBtn.clearSelection();
+                majPlateau();
+                majBoutons();
             }
         };
         this.addMouseListener(clicDansLeVide);
         this.pnlCentre.addMouseListener(clicDansLeVide);
 
-        // Associe le raccourci clavier Ctrl + Z au bouton Annuler
+        // Association du raccourci clavier Ctrl + Z au bouton Annuler
         this.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK), "actionAnnuler");
         this.getActionMap().put("actionAnnuler", new AbstractAction()
         {
             @Override
             public void actionPerformed(ActionEvent e)
             {
-                PanelJeu.this.btnAnnuler.doClick();
+                btnAnnuler.doClick();
             }
         });
     }
 
     /**
-     * Méthode utilitaire qui gère l'apparence et le curseur d'un bouton lors du survol et du clic.
+     * Configure les couleurs de survol et le curseur (main ou sens interdit si désactivé) d'un bouton.
+     *
+     * @param bouton        Bouton cible
+     * @param couleurBase   Couleur de repos
+     * @param couleurSurvol Couleur de survol
+     * @param couleurTexte  Couleur du texte
      */
     private void configurerSurvolBouton(JButton bouton, Color couleurBase, Color couleurSurvol, Color couleurTexte)
     {
@@ -608,9 +599,7 @@ public class PanelJeu extends JPanel implements ActionListener
         });
     }
 
-    /**
-     * Méthode utilitaire qui construit la barre de menu supérieure et ses rubriques d'aide.
-     */
+    /** Construit la barre de menu supérieure contenant les fenêtres modales d'aide. */
     private void creerMenuBar()
     {
         UIManager.put("Menu.selectionBackground",     ConstantesIHM.COULEUR_BLEU_SURVOL);
@@ -646,11 +635,7 @@ public class PanelJeu extends JPanel implements ActionListener
         btnCompris.setBorder(BorderFactory.createCompoundBorder(ConstantesIHM.RELIEF, ConstantesIHM.MARGE));
         btnCompris.setFocusPainted(false);
         btnCompris.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCompris.addActionListener(ae ->
-        {
-            Window w = SwingUtilities.getWindowAncestor(btnCompris);
-            if (w != null) w.dispose();
-        });
+        btnCompris.addActionListener(ae -> { Window w = SwingUtilities.getWindowAncestor(btnCompris); if (w != null) w.dispose(); });
         btnCompris.addMouseListener(new MouseAdapter()
         {
             @Override public void mouseEntered(MouseEvent e)  { btnCompris.setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL); }
@@ -668,62 +653,47 @@ public class PanelJeu extends JPanel implements ActionListener
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Lignes :</b> chaque chiffre ne doit apparaître qu'une seule fois par ligne.</p>"
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Colonnes :</b> chaque chiffre ne doit apparaître qu'une seule fois par colonne.</p>"
           + "<p style='margin: 5px 0;'><b style='color: #2563EB;'>• Blocs 3×3 :</b> chaque chiffre ne doit apparaître qu'une seule fois dans chacun des 9 blocs 3×3.</p>"
-          + "</div>"
-          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Les chiffres en gras sont fixes et ne peuvent pas être modifiés. Utilisez le clic simple ou le glisser-déposer pour jouer.</div>"
-          + "</body></html>"));
+          + "</div></body></html>"));
 
         menuAide.add(this.creerItemAide("Les Niveaux de Difficultés", "Niveaux de Difficulté", "./images/icones/difficulte.png", btnCompris,
             "<html><body style='width: 380px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
           + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Sudoku propose 3 niveaux de difficulté :</div>"
           + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• FACILE :</b> 5 indices.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• MOYEN :</b> 3 indices.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #DC2626;'>• DIFFICILE :</b> 1 indice.</p>"
-          + "</div>"
-          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Plus la difficulté est élevée, moins de chiffres seront dévoilés au départ.</div>"
-          + "</body></html>"));
+          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• FACILE :</b> 5 indices et blocage des doublons.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• MOYEN :</b> 3 indices et blocage des doublons.</p>"
+          + "<p style='margin: 6px 0;'><b style='color: #DC2626;'>• DIFFICILE :</b> 1 indice et saisie libre.</p>"
+          + "</div></body></html>"));
 
         menuAide.add(this.creerItemAide("Utilisation des Outils", "Utilisation des Outils", "./images/icones/outils.png", btnCompris,
             "<html><body style='width: 420px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Outils à votre disposition en cours de partie :</div>"
+          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Outils disponibles en cours de partie :</div>"
           + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b style='color: #1E293B;'>• GOMME :</b> efface le chiffre de la case sélectionnée.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #D97706;'>• INDICE :</b> révèle une case correcte au hasard et la verrouille.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2E8B57;'>• VALIDER :</b> vérifie votre grille. Attention au nombre d'essais restants !</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ANNULER :</b> annule votre dernier coup (chiffre placé, effacé ou échangé).</p>"
+          + "<p style='margin: 6px 0;'><b>• GOMME :</b> efface le chiffre de la case sélectionnée.</p>"
+          + "<p style='margin: 6px 0;'><b>• INDICE :</b> révèle une case correcte au hasard et la verrouille.</p>"
+          + "<p style='margin: 6px 0;'><b>• VALIDER :</b> vérifie votre grille (3 essais maximum).</p>"
+          + "<p style='margin: 6px 0;'><b>• ANNULER :</b> annule votre dernier coup (Ctrl + Z).</p>"
           + "</div></body></html>"));
 
         menuAide.add(this.creerItemAide("Le Mode Brouillon", "Le Mode Brouillon", "./images/icones/brouillon.png", btnCompris,
             "<html><body style='width: 430px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
           + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Le Mode Brouillon</div>"
-          + "<p style='margin: 0 0 10px 0;'>Le Mode Brouillon vous permet de noter plusieurs candidats sur une case :</p>"
-          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>1.</b> Activez le mode (le bouton devient bleu).</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>2.</b> Sélectionnez un chiffre sur le pavé, puis cliquez sur une case vide (ou glissez-déposez directement le chiffre dessus).</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>3.</b> Pour retirer une note, répétez l'opération avec le même chiffre.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>4.</b> Désactivez le mode pour reprendre la partie normalement.</p>"
-          + "</div></body></html>"));
+          + "<p>Activez le mode (bouton bleu), sélectionnez un chiffre puis cliquez sur une case vide pour ajouter ou retirer un candidat.</p>"
+          + "</body></html>"));
 
         menuAide.add(this.creerItemAide("Astuces & Raccourcis", "Astuces & Raccourcis", "./images/icones/indice.png", btnCompris,
             "<html><body style='width: 430px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Astuces pour jouer plus rapidement :</div>"
-          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• GLISSER-DÉPOSER :</b> maintenez le clic sur un chiffre du pavé et relâchez-le directement sur une case.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ANNULER (CTRL + Z) :</b> utilisez ce raccourci clavier pour revenir en arrière sans utiliser la souris.</p>"
-          + "<p style='margin: 6px 0;'><b style='color: #2563EB;'>• ÉCHANGE :</b> cliquez sur deux chiffres déjà placés sur le plateau pour échanger leurs positions instantanément.</p>"
-          + "</div></body></html>"));
+          + "<div style='font-size: 16px; font-weight: bold; color: #2563EB; margin-bottom: 8px;'>Astuces rapides :</div>"
+          + "<p>• <b>Glisser-déposer</b> depuis le pavé numérique vers une case.</p>"
+          + "<p>• <b>Clic droit</b> sur une case pour l'effacer instantanément.</p>"
+          + "<p>• <b>Échange</b> en cliquant successivement sur deux chiffres placés.</p>"
+          + "</body></html>"));
 
         menuAide.addSeparator();
 
         menuAide.add(this.creerItemAide("À propos", "À propos de Sudoku", "./images/icones/a-propos.png", btnCompris,
             "<html><body style='width: 380px; font-family: Sans-Serif; font-size: 13px; color: #222222;'>"
-          + "<div style='font-size: 17px; font-weight: bold; color: #2563EB;'>Sudoku <span style='font-size: 12px; color: #64748B;'>— Version 1.0</span></div>"
-          + "<p style='margin: 8px 0 10px 0; color: #475569;'>Projet informatique développé par :</p>"
-          + "<div style='background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 12px;'>"
-          + "<p style='margin: 5px 0;'><b>• Alexis COFFARD</b> (Interface Graphique &amp; Ergonomie)</p>"
-          + "<p style='margin: 5px 0;'><b>• Timothé LARBI</b> (Moteur logique &amp; Métier)</p>"
-          + "</div>"
-          + "<div style='margin-top: 10px; color: #555555; font-style: italic;'>Merci d'avoir joué !</div>"
+          + "<div style='font-size: 17px; font-weight: bold; color: #2563EB;'>Sudoku — Version 1.0</div>"
+          + "<p>Développé par <b>Alexis COFFARD</b> (IHM) et <b>Timothé LARBI</b> (Métier).</p>"
           + "</body></html>"));
 
         this.barreMenu.add(Box.createHorizontalGlue());
@@ -732,7 +702,14 @@ public class PanelJeu extends JPanel implements ActionListener
     }
 
     /**
-     * Méthode utilitaire qui crée un élément de menu ouvrant une boîte de dialogue d'aide.
+     * Crée un élément du menu Aide ouvrant une fenêtre d'information modale.
+     *
+     * @param libelleMenu  Intitulé dans le menu
+     * @param titreFenetre Titre de la boîte de dialogue
+     * @param cheminIcone  Icône affichée à gauche du message
+     * @param btnCompris   Bouton de fermeture
+     * @param html         Contenu HTML formaté
+     * @return Élément de menu configuré
      */
     private JMenuItem creerItemAide(String libelleMenu, String titreFenetre, String cheminIcone, JButton btnCompris, String html)
     {
@@ -741,18 +718,13 @@ public class PanelJeu extends JPanel implements ActionListener
         item.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         item.setIconTextGap(12);
         item.addActionListener(e -> JOptionPane.showOptionDialog(
-            this.frame,
-            new JLabel(html),
-            titreFenetre,
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.PLAIN_MESSAGE,
-            new ImageIcon(this.frame.creerImages(cheminIcone, 50, 50)),
-            new Object[]{ btnCompris },
-            btnCompris
+            this.frame, new JLabel(html), titreFenetre, JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+            new ImageIcon(this.frame.creerImages(cheminIcone, 50, 50)), new Object[]{ btnCompris }, btnCompris
         ));
         return item;
     }
 
+    /** Construit graphiquement les 9 blocs 3x3 et les 81 cellules avec leur double vue {@link CardLayout}. */
     public void dessinerPlateau()
     {
         this.pnlPlateau.removeAll();
@@ -771,9 +743,11 @@ public class PanelJeu extends JPanel implements ActionListener
                 {
                     for (int col2 = 0; col2 < 3; col2++)
                     {
+                        // Chaque cellule possède un CardLayout basculant entre "VALEUR" et "BROUILLON"
                         JPanel pnlCellule = new JPanel(new CardLayout());
                         pnlCellule.setBackground(Color.WHITE);
 
+                        // Vue "BROUILLON" : mini-grille 3x3 accueillant les candidats de 1 à 9
                         JPanel pnlBrouillon = new JPanel(new GridLayout(3, 3));
                         pnlBrouillon.setOpaque(false);
                         for (int valeurLabel = 1; valeurLabel <= 9; valeurLabel++)
@@ -784,9 +758,9 @@ public class PanelJeu extends JPanel implements ActionListener
                             pnlBrouillon.add(lblNombre);
                         }
 
+                        // Vue "VALEUR" : gras pour les chiffres initiaux verrouillés, italique pour les saisies joueur
                         JLabel lblNombre;
                         int valCase = this.ctrl.getNombre(lig, col, lig2, col2);
-
                         if (valCase != 0)
                         {
                             lblNombre = new JLabel(String.valueOf(valCase), SwingConstants.CENTER);
@@ -802,6 +776,7 @@ public class PanelJeu extends JPanel implements ActionListener
                         pnlCellule.add(lblNombre, "VALEUR");
                         pnlCellule.add(pnlBrouillon, "BROUILLON");
 
+                        // Calcul des bordures épaisses (contours de grille/blocs) et fines (entre cases internes)
                         int ligGlob = lig * 3 + lig2;
                         int colGlob = col * 3 + col2;
 
@@ -812,23 +787,14 @@ public class PanelJeu extends JPanel implements ActionListener
                             (colGlob == 8) ? 3 : 0,
                             Color.BLACK
                         );
-
-                        Border bordureInterneGrille = BorderFactory.createMatteBorder(
-                            0,
-                            0,
-                            (lig2 < 2) ? 1 : 0,
-                            (col2 < 2) ? 1 : 0,
-                            Color.LIGHT_GRAY
-                        );
-
-                        Border bordureBase = BorderFactory.createCompoundBorder(bordureExterne, bordureInterneGrille);
+                        Border bordureInterneGrille = BorderFactory.createMatteBorder(0, 0, (lig2 < 2) ? 1 : 0, (col2 < 2) ? 1 : 0, Color.LIGHT_GRAY);
+                        Border bordureBase          = BorderFactory.createCompoundBorder(bordureExterne, bordureInterneGrille);
 
                         this.tabBorduresNormales[lig][col][lig2][col2]  = BorderFactory.createCompoundBorder(bordureBase, ConstantesIHM.BORDURE_INTERIEURE_VIDE);
                         this.tabBorduresSelection[lig][col][lig2][col2] = BorderFactory.createCompoundBorder(bordureBase, ConstantesIHM.BORDURE_INTERIEURE_SELECTION);
                         pnlCellule.setBorder(this.tabBorduresNormales[lig][col][lig2][col2]);
 
                         this.tabPnlCases[lig][col][lig2][col2] = pnlCellule;
-
                         pnlCellule.addMouseListener(new GereSouris(lig, col, lig2, col2));
 
                         GereDepot depot = new GereDepot(lig, col, lig2, col2);
@@ -843,6 +809,7 @@ public class PanelJeu extends JPanel implements ActionListener
         }
     }
 
+    /** Crée les 9 boutons du pavé numérique et active le glisser-déposer vers les cases. */
     public void dessinerBoutons()
     {
         this.pnlNbres.removeAll();
@@ -858,19 +825,11 @@ public class PanelJeu extends JPanel implements ActionListener
             btnTmp.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
             btnTmp.setFocusPainted(false);
 
+            // Gestionnaire de glisser-déposer exportant la valeur numérique du bouton
             btnTmp.setTransferHandler(new TransferHandler()
             {
-                @Override
-                public int getSourceActions(JComponent c)
-                {
-                    return TransferHandler.COPY;
-                }
-
-                @Override
-                protected Transferable createTransferable(JComponent c)
-                {
-                    return new StringSelection(((JToggleButton) c).getActionCommand());
-                }
+                @Override public int getSourceActions(JComponent c) { return TransferHandler.COPY; }
+                @Override protected Transferable createTransferable(JComponent c) { return new StringSelection(((JToggleButton) c).getActionCommand()); }
 
                 @Override
                 protected void exportDone(JComponent source, Transferable data, int action)
@@ -880,13 +839,13 @@ public class PanelJeu extends JPanel implements ActionListener
                     btn.getModel().setPressed(false);
 
                     int val = Integer.parseInt(btn.getActionCommand());
-                    if (PanelJeu.this.ctrl.estComplet(val))
+                    if (ctrl.estComplet(val))
                     {
                         btn.setBackground(ConstantesIHM.COULEUR_GRIS_PLACE);
                         btn.setForeground(ConstantesIHM.COULEUR_GRIS_PLACE_LABEL);
-                        PanelJeu.this.grpBtn.clearSelection();
+                        grpBtn.clearSelection();
                     }
-                    else if (btn == PanelJeu.this.btnActif)
+                    else if (btn == btnActif)
                     {
                         btn.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
                         btn.setForeground(Color.WHITE);
@@ -915,10 +874,8 @@ public class PanelJeu extends JPanel implements ActionListener
                 public void mouseEntered(MouseEvent e)
                 {
                     int val = Integer.parseInt(btnTmp.getActionCommand());
-                    if (PanelJeu.this.ctrl.estComplet(val))
-                    {
+                    if (ctrl.estComplet(val))
                         btnTmp.setCursor(java.awt.dnd.DragSource.DefaultCopyNoDrop);
-                    }
                     else
                     {
                         btnTmp.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -945,7 +902,7 @@ public class PanelJeu extends JPanel implements ActionListener
                 public void mousePressed(MouseEvent e)
                 {
                     int val = Integer.parseInt(btnTmp.getActionCommand());
-                    if (!PanelJeu.this.ctrl.estComplet(val))
+                    if (!ctrl.estComplet(val))
                     {
                         btnTmp.setBackground(ConstantesIHM.COULEUR_BLEU_LOGO);
                         btnTmp.setForeground(Color.WHITE);
@@ -963,16 +920,9 @@ public class PanelJeu extends JPanel implements ActionListener
                 }
             });
 
-            if (this.ctrl.estComplet(valeurBouton))
-            {
-                btnTmp.setForeground(ConstantesIHM.COULEUR_GRIS_PLACE_LABEL);
-                btnTmp.setBackground(ConstantesIHM.COULEUR_GRIS_PLACE);
-            }
-            else
-            {
-                btnTmp.setForeground(ConstantesIHM.COULEUR_BLEU_LOGO);
-                btnTmp.setBackground(Color.WHITE);
-            }
+            boolean estDejaComplet = this.ctrl.estComplet(valeurBouton);
+            btnTmp.setForeground(estDejaComplet ? ConstantesIHM.COULEUR_GRIS_PLACE_LABEL : ConstantesIHM.COULEUR_BLEU_LOGO);
+            btnTmp.setBackground(estDejaComplet ? ConstantesIHM.COULEUR_GRIS_PLACE       : Color.WHITE);
 
             this.grpBtn.add(btnTmp);
             btnTmp.addActionListener(this);
@@ -981,10 +931,10 @@ public class PanelJeu extends JPanel implements ActionListener
 
         this.pnlNbres.revalidate();
         this.pnlNbres.repaint();
-
         this.majBoutons();
     }
 
+    /** Synchronise les 81 cases graphiques avec l'état du modèle (sélection, validation, brouillon). */
     public void majPlateau()
     {
         for (int ligB = 0; ligB < 3; ligB++)
@@ -995,28 +945,22 @@ public class PanelJeu extends JPanel implements ActionListener
                 {
                     for (int colC = 0; colC < 3; colC++)
                     {
-                        JLabel lbl = (JLabel) this.tabPnlCases[ligB][colB][ligC][colC].getComponent(0);
+                        JLabel  lbl            = (JLabel) this.tabPnlCases[ligB][colB][ligC][colC].getComponent(0);
                         boolean estSelectionne = (ligB == this.ligBlocSelect && colB == this.colBlocSelect &&
                                                   ligC == this.ligCaseSelect && colC == this.colCaseSelect);
 
+                        // Applique l'encadrement orange uniquement sur la case sélectionnée
                         this.tabPnlCases[ligB][colB][ligC][colC].setBorder(
                             estSelectionne ? this.tabBorduresSelection[ligB][colB][ligC][colC]
                                            : this.tabBorduresNormales[ligB][colB][ligC][colC]
                         );
 
-                        if (this.modeValidation)
+                        // En mode validation, colore les saisies joueur en vert (juste) ou rouge (faux)
+                        if (this.modeValidation && this.ctrl.estCaseModifiable(ligB, colB, ligC, colC))
                         {
-                            if (this.ctrl.estCaseModifiable(ligB, colB, ligC, colC))
-                            {
-                                if (this.ctrl.estCaseValide(ligB, colB, ligC, colC))
-                                {
-                                    lbl.setForeground(ConstantesIHM.COULEUR_VERT_VALIDE);
-                                }
-                                else
-                                {
-                                    lbl.setForeground(ConstantesIHM.COULEUR_ROUGE_ERREUR);
-                                }
-                            }
+                            lbl.setForeground(this.ctrl.estCaseValide(ligB, colB, ligC, colC)
+                                ? ConstantesIHM.COULEUR_VERT_VALIDE
+                                : ConstantesIHM.COULEUR_ROUGE_ERREUR);
                         }
                         else
                         {
@@ -1025,8 +969,9 @@ public class PanelJeu extends JPanel implements ActionListener
 
                         this.tabPnlCases[ligB][colB][ligC][colC].setBackground(Color.WHITE);
 
-                        CardLayout croupier = (CardLayout) this.tabPnlCases[ligB][colB][ligC][colC].getLayout();
-                        int vraiChiffre = this.ctrl.getNombre(ligB, colB, ligC, colC);
+                        // Si la case est vide (0), affiche les notes de brouillon ; sinon affiche sa valeur
+                        CardLayout croupier    = (CardLayout) this.tabPnlCases[ligB][colB][ligC][colC].getLayout();
+                        int        vraiChiffre = this.ctrl.getNombre(ligB, colB, ligC, colC);
 
                         if (vraiChiffre == 0)
                         {
@@ -1036,16 +981,7 @@ public class PanelJeu extends JPanel implements ActionListener
                         else
                         {
                             lbl.setText(String.valueOf(vraiChiffre));
-
-                            if (!this.ctrl.estCaseModifiable(ligB, colB, ligC, colC))
-                            {
-                                lbl.setFont(new Font("Sans-Serif", Font.BOLD, 24));
-                            }
-                            else
-                            {
-                                lbl.setFont(new Font("Sans-Serif", Font.ITALIC, 24));
-                            }
-
+                            lbl.setFont(new Font("Sans-Serif", this.ctrl.estCaseModifiable(ligB, colB, ligC, colC) ? Font.ITALIC : Font.BOLD, 24));
                             croupier.show(this.tabPnlCases[ligB][colB][ligC][colC], "VALEUR");
                         }
                     }
@@ -1053,6 +989,7 @@ public class PanelJeu extends JPanel implements ActionListener
             }
         }
 
+        // Active ou désactive le bouton Annuler selon le contenu de la pile
         this.btnAnnuler.setEnabled(this.ctrl.peutAnnuler());
         if (!this.btnAnnuler.isEnabled())
         {
@@ -1064,6 +1001,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.repaint();
     }
 
+    /** Met à jour le compteur d'exemplaires restants (0 à 9) sous chaque chiffre du pavé numérique. */
     public void majBoutons()
     {
         if (this.grpBtn != null)
@@ -1087,26 +1025,29 @@ public class PanelJeu extends JPanel implements ActionListener
                 {
                     btn.setForeground(btn.isSelected() ? Color.WHITE : ConstantesIHM.COULEUR_BLEU_LOGO);
                     if (!btn.isSelected())
-                    {
                         btn.setBackground(Color.WHITE);
-                    }
                 }
             }
         }
     }
 
     /**
-     * Signale brièvement en rouge qu'un placement ou échange est interdit en Facile/Moyen.
+     * Fait clignoter une case en rouge pendant 250 ms lorsqu'un placement ou échange est interdit.
+     *
+     * @param ligB Indice de ligne du bloc
+     * @param colB Indice de colonne du bloc
+     * @param ligC Indice de ligne interne
+     * @param colC Indice de colonne interne
      */
     private void flashCaseRefusee(int ligB, int colB, int ligC, int colC)
     {
-        JPanel caseCible = this.tabPnlCases[ligB][colB][ligC][colC];
-        caseCible.setBackground(ConstantesIHM.COULEUR_ROUGE_ERREUR);
+        this.tabPnlCases[ligB][colB][ligC][colC].setBackground(ConstantesIHM.COULEUR_ROUGE_ERREUR);
         Timer timer = new Timer(250, evt -> this.majPlateau());
         timer.setRepeats(false);
         timer.start();
     }
 
+    /** Initialise le nombre d'indices selon la difficulté (5 Facile, 3 Moyen, 1 Difficile). */
     private void initBoutonIndice()
     {
         int difficulte = this.ctrl.getDifficulte();
@@ -1115,17 +1056,20 @@ public class PanelJeu extends JPanel implements ActionListener
         this.btnIndice.setEnabled(this.nbIndicesRestants > 0);
     }
 
+    /** Réinitialise le compteur de validations à {@code NB_VALIDATIONS_MAX}. */
     private void initNbValidations()
     {
         this.nbValidationsRestantes = NB_VALIDATIONS_MAX;
         this.majAffichageValidation();
     }
 
+    /** Actualise le label affichant les validations restantes. */
     private void majAffichageValidation()
     {
         this.lblNbValidations.setText(String.valueOf(this.nbValidationsRestantes));
     }
 
+    /** Efface toutes les saisies et notes de brouillon du joueur en conservant la grille de départ. */
     public void reset()
     {
         this.ligBlocSelect  = -1;
@@ -1142,6 +1086,7 @@ public class PanelJeu extends JPanel implements ActionListener
         if (this.grpBtn != null)
             this.grpBtn.clearSelection();
 
+        // Parcours des 81 cases pour vider les notes de brouillon et les chiffres modifiables
         for (int ligB = 0; ligB < 3; ligB++)
         {
             for (int colB = 0; colB < 3; colB++)
@@ -1150,15 +1095,13 @@ public class PanelJeu extends JPanel implements ActionListener
                 {
                     for (int colC = 0; colC < 3; colC++)
                     {
-                        JPanel pnlBrouillon = (JPanel) tabPnlCases[ligB][colB][ligC][colC].getComponent(1);
+                        JPanel pnlBrouillon = (JPanel) this.tabPnlCases[ligB][colB][ligC][colC].getComponent(1);
                         for (int i = 0; i < 9; i++)
-                        {
                             ((JLabel) pnlBrouillon.getComponent(i)).setText("");
-                        }
 
                         if (this.ctrl.estCaseModifiable(ligB, colB, ligC, colC))
                         {
-                            JLabel lblContenu = (JLabel) tabPnlCases[ligB][colB][ligC][colC].getComponent(0);
+                            JLabel lblContenu    = (JLabel) this.tabPnlCases[ligB][colB][ligC][colC].getComponent(0);
                             String chiffreEfface = lblContenu.getText();
 
                             if (!chiffreEfface.equals("") && !chiffreEfface.equals("0"))
@@ -1178,6 +1121,7 @@ public class PanelJeu extends JPanel implements ActionListener
         this.majPlateau();
     }
 
+    /** Génère une nouvelle grille vierge de même difficulté et réinitialise les compteurs. */
     public void restart()
     {
         this.ctrl.resetJeu();
@@ -1202,6 +1146,8 @@ public class PanelJeu extends JPanel implements ActionListener
         this.majPlateau();
     }
 
+    /*--- Classes internes ---*/
+    /** Écouteur souris gérant le clic gauche (sélection, placement, échange, brouillon) et le clic droit (effacement). */
     private class GereSouris extends MouseAdapter
     {
         private int ligBloc, colBloc, ligCase, colCase;
@@ -1217,160 +1163,143 @@ public class PanelJeu extends JPanel implements ActionListener
         @Override
         public void mousePressed(MouseEvent e)
         {
-            if (PanelJeu.this.ctrl.estGagne()) return;
-            if (!PanelJeu.this.ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase)) return;
+            // Bloque toute interaction si la partie est gagnée ou si la case est verrouillée
+            if (ctrl.estGagne() || !ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase))
+                return;
 
-            // Effacement rapide par clic droit
+            // Clic droit : effacement rapide du contenu de la case
             if (SwingUtilities.isRightMouseButton(e))
             {
-                JLabel lblContenu = (JLabel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(0);
+                JLabel lblContenu    = (JLabel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(0);
                 String chiffreEfface = lblContenu.getText();
 
                 if (!chiffreEfface.isEmpty() && !chiffreEfface.equals("0"))
                 {
-                    PanelJeu.this.ctrl.effacerChiffre(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
+                    ctrl.effacerChiffre(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
                     lblContenu.setText("");
                     lblContenu.setForeground(null);
 
-                    PanelJeu.this.modeValidation = false;
-                    PanelJeu.this.ligBlocSelect = -1;
-                    PanelJeu.this.colBlocSelect = -1;
-                    PanelJeu.this.ligCaseSelect = -1;
-                    PanelJeu.this.colCaseSelect = -1;
-                    PanelJeu.this.grpBtn.clearSelection();
-                    PanelJeu.this.btnActif = null;
-                    PanelJeu.this.majBoutons();
-                    PanelJeu.this.majPlateau();
+                    modeValidation = false;
+                    ligBlocSelect  = -1; colBlocSelect = -1;
+                    ligCaseSelect  = -1; colCaseSelect = -1;
+                    grpBtn.clearSelection();
+                    btnActif       = null;
+                    majBoutons();
+                    majPlateau();
                 }
                 return;
             }
 
-            if (!PanelJeu.this.modeBrouillon)
+            if (!modeBrouillon)
             {
-                // Échange entre deux cases modifiables
-                if (PanelJeu.this.ligBlocSelect != -1 && PanelJeu.this.btnActif == null)
+                // Échange entre une première case déjà sélectionnée et cette seconde case
+                if (ligBlocSelect != -1 && btnActif == null)
                 {
-                    int valPremiereCase = PanelJeu.this.ctrl.getNombre(PanelJeu.this.ligBlocSelect, PanelJeu.this.colBlocSelect, PanelJeu.this.ligCaseSelect, PanelJeu.this.colCaseSelect);
-                    boolean sourceModifiable = PanelJeu.this.ctrl.estCaseModifiable(PanelJeu.this.ligBlocSelect, PanelJeu.this.colBlocSelect, PanelJeu.this.ligCaseSelect, PanelJeu.this.colCaseSelect);
+                    int     valPremiereCase  = ctrl.getNombre(ligBlocSelect, colBlocSelect, ligCaseSelect, colCaseSelect);
+                    boolean sourceModifiable = ctrl.estCaseModifiable(ligBlocSelect, colBlocSelect, ligCaseSelect, colCaseSelect);
 
                     if (valPremiereCase != 0 && sourceModifiable &&
-                        (PanelJeu.this.ligBlocSelect != this.ligBloc || PanelJeu.this.colBlocSelect != this.colBloc || PanelJeu.this.ligCaseSelect != this.ligCase || PanelJeu.this.colCaseSelect != this.colCase))
+                        (ligBlocSelect != this.ligBloc || colBlocSelect != this.colBloc || ligCaseSelect != this.ligCase || colCaseSelect != this.colCase))
                     {
-                        if (!PanelJeu.this.ctrl.echangerNbr(PanelJeu.this.ligBlocSelect, PanelJeu.this.colBlocSelect, PanelJeu.this.ligCaseSelect, PanelJeu.this.colCaseSelect, this.ligBloc, this.colBloc, this.ligCase, this.colCase))
+                        if (!ctrl.echangerNbr(ligBlocSelect, colBlocSelect, ligCaseSelect, colCaseSelect, this.ligBloc, this.colBloc, this.ligCase, this.colCase))
                         {
-                            PanelJeu.this.flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
+                            flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
                             return;
                         }
 
-                        PanelJeu.this.modeValidation = false;
-                        PanelJeu.this.ligBlocSelect = -1;
-                        PanelJeu.this.colBlocSelect = -1;
-                        PanelJeu.this.ligCaseSelect = -1;
-                        PanelJeu.this.colCaseSelect = -1;
-
-                        PanelJeu.this.majPlateau();
-                        PanelJeu.this.majBoutons();
+                        modeValidation = false;
+                        ligBlocSelect  = -1; colBlocSelect = -1;
+                        ligCaseSelect  = -1; colCaseSelect = -1;
+                        majPlateau();
+                        majBoutons();
                         return;
                     }
                 }
 
-                if (PanelJeu.this.ligBlocSelect == this.ligBloc && PanelJeu.this.colBlocSelect == this.colBloc &&
-                    PanelJeu.this.ligCaseSelect == this.ligCase && PanelJeu.this.colCaseSelect == this.colCase)
+                // Bascule la sélection de la case cliquée
+                if (ligBlocSelect == this.ligBloc && colBlocSelect == this.colBloc &&
+                    ligCaseSelect == this.ligCase && colCaseSelect == this.colCase)
                 {
-                    PanelJeu.this.ligBlocSelect = -1;
-                    PanelJeu.this.colBlocSelect = -1;
-                    PanelJeu.this.ligCaseSelect = -1;
-                    PanelJeu.this.colCaseSelect = -1;
+                    ligBlocSelect = -1; colBlocSelect = -1;
+                    ligCaseSelect = -1; colCaseSelect = -1;
                 }
                 else
                 {
-                    PanelJeu.this.ligBlocSelect = this.ligBloc;
-                    PanelJeu.this.colBlocSelect = this.colBloc;
-                    PanelJeu.this.ligCaseSelect = this.ligCase;
-                    PanelJeu.this.colCaseSelect = this.colCase;
+                    ligBlocSelect = this.ligBloc; colBlocSelect = this.colBloc;
+                    ligCaseSelect = this.ligCase; colCaseSelect = this.colCase;
                 }
 
-                if (PanelJeu.this.btnActif != null && PanelJeu.this.ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) == 0)
+                // Si un chiffre est actif sur le pavé et que la case est vide, on le place
+                if (btnActif != null && ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) == 0)
                 {
-                    int valeur = Integer.parseInt(PanelJeu.this.btnActif.getActionCommand());
+                    int valeur = Integer.parseInt(btnActif.getActionCommand());
 
-                    if (!PanelJeu.this.ctrl.setNbrCase(this.ligBloc, this.colBloc, this.ligCase, this.colCase, valeur))
+                    if (!ctrl.setNbrCase(this.ligBloc, this.colBloc, this.ligCase, this.colCase, valeur))
                     {
-                        PanelJeu.this.ligBlocSelect = -1;
-                        PanelJeu.this.colBlocSelect = -1;
-                        PanelJeu.this.ligCaseSelect = -1;
-                        PanelJeu.this.colCaseSelect = -1;
-                        PanelJeu.this.flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
+                        ligBlocSelect = -1; colBlocSelect = -1;
+                        ligCaseSelect = -1; colCaseSelect = -1;
+                        flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
                         return;
                     }
 
                     JLabel lblContenu = (JLabel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(0);
                     lblContenu.setForeground(Color.BLACK);
 
-                    PanelJeu.this.grpBtn.clearSelection();
-                    PanelJeu.this.btnActif = null;
-                    PanelJeu.this.majBoutons();
+                    grpBtn.clearSelection();
+                    btnActif = null;
+                    majBoutons();
 
-                    PanelJeu.this.ligBlocSelect = -1;
-                    PanelJeu.this.colBlocSelect = -1;
-                    PanelJeu.this.ligCaseSelect = -1;
-                    PanelJeu.this.colCaseSelect = -1;
-                    PanelJeu.this.modeValidation = false;
+                    ligBlocSelect  = -1; colBlocSelect = -1;
+                    ligCaseSelect  = -1; colCaseSelect = -1;
+                    modeValidation = false;
                 }
-
-                PanelJeu.this.majPlateau();
+                majPlateau();
             }
             else
             {
-                if (PanelJeu.this.btnActif != null && PanelJeu.this.ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) == 0)
+                // Mode brouillon : ajoute ou retire le candidat dans la mini-grille 3x3 si la case est vide
+                if (btnActif != null && ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) == 0)
                 {
-                    int valeur = Integer.parseInt(PanelJeu.this.btnActif.getActionCommand());
-
+                    int    valeur       = Integer.parseInt(btnActif.getActionCommand());
                     JPanel pnlBrouillon = (JPanel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(1);
-                    JLabel lblPetitNum = (JLabel) pnlBrouillon.getComponent(valeur - 1);
+                    JLabel lblPetitNum  = (JLabel) pnlBrouillon.getComponent(valeur - 1);
 
                     lblPetitNum.setText(lblPetitNum.getText().isEmpty() ? String.valueOf(valeur) : "");
                 }
-
-                PanelJeu.this.majPlateau();
+                majPlateau();
             }
         }
 
         @Override
         public void mouseEntered(MouseEvent e)
         {
-            if (PanelJeu.this.ctrl.estGagne()) return;
+            if (ctrl.estGagne()) return;
 
-            if (!PanelJeu.this.ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase))
+            if (!ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase))
             {
-                PanelJeu.this.tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(java.awt.dnd.DragSource.DefaultCopyNoDrop);
+                tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(java.awt.dnd.DragSource.DefaultCopyNoDrop);
                 return;
             }
 
-            PanelJeu.this.tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(new Cursor(Cursor.HAND_CURSOR));
-            if (PanelJeu.this.ligBlocSelect != this.ligBloc || PanelJeu.this.colBlocSelect != this.colBloc ||
-                PanelJeu.this.ligCaseSelect != this.ligCase || PanelJeu.this.colCaseSelect != this.colCase)
-            {
-                PanelJeu.this.tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
-            }
+            tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(new Cursor(Cursor.HAND_CURSOR));
+            if (ligBlocSelect != this.ligBloc || colBlocSelect != this.colBloc || ligCaseSelect != this.ligCase || colCaseSelect != this.colCase)
+                tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setBackground(ConstantesIHM.COULEUR_BLEU_SURVOL);
         }
 
         @Override
         public void mouseExited(MouseEvent e)
         {
-            if (PanelJeu.this.ctrl.estGagne()) return;
+            if (ctrl.estGagne()) return;
 
-            PanelJeu.this.tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            if (!PanelJeu.this.ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase)) return;
+            tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+            if (!ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase)) return;
 
-            if (PanelJeu.this.ligBlocSelect != this.ligBloc || PanelJeu.this.colBlocSelect != this.colBloc ||
-                PanelJeu.this.ligCaseSelect != this.ligCase || PanelJeu.this.colCaseSelect != this.colCase)
-            {
-                PanelJeu.this.tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setBackground(Color.WHITE);
-            }
+            if (ligBlocSelect != this.ligBloc || colBlocSelect != this.colBloc || ligCaseSelect != this.ligCase || colCaseSelect != this.colCase)
+                tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].setBackground(Color.WHITE);
         }
     }
 
+    /** Gestionnaire de dépôt permettant de relâcher un chiffre glissé depuis le pavé numérique. */
     private class GereDepot extends TransferHandler
     {
         private int ligBloc, colBloc, ligCase, colCase;
@@ -1387,70 +1316,58 @@ public class PanelJeu extends JPanel implements ActionListener
         public boolean canImport(TransferSupport support)
         {
             if (!support.isDrop() || !support.isDataFlavorSupported(DataFlavor.stringFlavor))
-            {
                 return false;
-            }
-            return PanelJeu.this.ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
+            return ctrl.estCaseModifiable(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
         }
 
         @Override
         public boolean importData(TransferSupport support)
         {
-            if (!canImport(support) || PanelJeu.this.ctrl.estGagne())
-            {
+            if (!canImport(support) || ctrl.estGagne())
                 return false;
-            }
 
             try
             {
-                String donnees = (String) support.getTransferable().getTransferData(DataFlavor.stringFlavor);
-                int valeurAjoutee = Integer.parseInt(donnees);
+                String donnees       = (String) support.getTransferable().getTransferData(DataFlavor.stringFlavor);
+                int    valeurAjoutee = Integer.parseInt(donnees);
 
-                if (PanelJeu.this.ctrl.estComplet(valeurAjoutee))
-                {
+                if (ctrl.estComplet(valeurAjoutee))
                     return false;
-                }
 
-                if (PanelJeu.this.modeBrouillon)
+                // Dépôt en mode brouillon : bascule la note candidate sur une case vide
+                if (modeBrouillon)
                 {
-                    if (PanelJeu.this.ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) != 0)
-                    {
+                    if (ctrl.getNombre(this.ligBloc, this.colBloc, this.ligCase, this.colCase) != 0)
                         return false;
-                    }
 
                     JPanel pnlBrouillon = (JPanel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(1);
-                    JLabel lblPetitNum = (JLabel) pnlBrouillon.getComponent(valeurAjoutee - 1);
-
+                    JLabel lblPetitNum  = (JLabel) pnlBrouillon.getComponent(valeurAjoutee - 1);
                     lblPetitNum.setText(lblPetitNum.getText().isEmpty() ? String.valueOf(valeurAjoutee) : "");
 
-                    PanelJeu.this.majPlateau();
+                    majPlateau();
                     return true;
                 }
 
-                if (!PanelJeu.this.ctrl.setNbrCase(this.ligBloc, this.colBloc, this.ligCase, this.colCase, valeurAjoutee))
+                // Dépôt en mode normal : tente le placement et clignote en rouge si interdit
+                if (!ctrl.setNbrCase(this.ligBloc, this.colBloc, this.ligCase, this.colCase, valeurAjoutee))
                 {
-                    PanelJeu.this.flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
+                    flashCaseRefusee(this.ligBloc, this.colBloc, this.ligCase, this.colCase);
                     return false;
                 }
 
                 JLabel lblContenu = (JLabel) tabPnlCases[this.ligBloc][this.colBloc][this.ligCase][this.colCase].getComponent(0);
                 lblContenu.setForeground(Color.BLACK);
 
-                if (PanelJeu.this.grpBtn != null)
-                {
-                    PanelJeu.this.grpBtn.clearSelection();
-                }
+                if (grpBtn != null)
+                    grpBtn.clearSelection();
 
-                PanelJeu.this.ligBlocSelect  = -1;
-                PanelJeu.this.colBlocSelect  = -1;
-                PanelJeu.this.ligCaseSelect  = -1;
-                PanelJeu.this.colCaseSelect  = -1;
-                PanelJeu.this.modeValidation = false;
-                PanelJeu.this.btnActif       = null;
+                ligBlocSelect  = -1; colBlocSelect = -1;
+                ligCaseSelect  = -1; colCaseSelect = -1;
+                modeValidation = false;
+                btnActif       = null;
 
-                PanelJeu.this.majBoutons();
-                PanelJeu.this.majPlateau();
-
+                majBoutons();
+                majPlateau();
                 return true;
             }
             catch (Exception e)
